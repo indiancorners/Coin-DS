@@ -1,0 +1,79 @@
+/* components/Toggle/Toggle.css */
+.coin-toggle {
+  appearance: none;
+  border: none;
+  border-radius: var(--coin-radius-full);
+  cursor: pointer;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  box-sizing: border-box;
+  transition: background-color var(--coin-duration-normal) var(--coin-ease-standard);
+}
+
+.coin-toggle:focus-visible {
+  outline: 2px solid var(--coin-brand);
+  outline-offset: 2px;
+}
+
+.coin-toggle:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.coin-toggle--md {
+  width: var(--coin-comp-toggle-track-w-md);
+  height: var(--coin-comp-toggle-track-h-md);
+}
+
+.coin-toggle--sm {
+  width: var(--coin-comp-toggle-track-w-sm);
+  height: var(--coin-comp-toggle-track-h-sm);
+}
+
+.coin-toggle--off {
+  background-color: var(--coin-comp-toggle-track-off);
+}
+
+.coin-toggle--on {
+  background-color: var(--coin-comp-toggle-track-on);
+}
+
+.coin-toggle-thumb {
+  display: block;
+  background-color: var(--coin-comp-toggle-thumb);
+  border-radius: var(--coin-radius-full);
+  transition: transform var(--coin-duration-normal) var(--coin-ease-bounce);
+  box-shadow: var(--coin-shadow-1);
+}
+
+/* For md size: width is 44px, height 24px. Padding is 2px all around. Thumb is 20px */
+.coin-toggle--md .coin-toggle-thumb {
+  width: var(--coin-comp-toggle-thumb-md, 20px);
+  height: var(--coin-comp-toggle-thumb-md, 20px);
+}
+
+/* For sm size: width is 36px, height 20px. Padding is 2px all around. Thumb is 16px */
+.coin-toggle--sm .coin-toggle-thumb {
+  width: var(--coin-comp-toggle-thumb-sm, 16px);
+  height: var(--coin-comp-toggle-thumb-sm, 16px);
+}
+
+/* Transform for on state.
+   md: 44px (track) - 20px (thumb) - 4px (padding L+R) = 20px translation
+*/
+.coin-toggle--on.coin-toggle--md .coin-toggle-thumb {
+  transform: translateX(20px);
+}
+
+/* sm: 36px (track) - 16px (thumb) - 4px (padding L+R) = 16px translation */
+.coin-toggle--on.coin-toggle--sm .coin-toggle-thumb {
+  transform: translateX(16px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coin-toggle, .coin-toggle-thumb {
+    transition: none;
+  }
+}

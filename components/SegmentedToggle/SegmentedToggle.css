@@ -1,0 +1,76 @@
+/* components/SegmentedToggle/SegmentedToggle.css */
+.coin-segmented-container {
+  display: inline-flex;
+  position: relative;
+  background-color: var(--coin-comp-segmented-container);
+  border-radius: var(--coin-radius-full);
+  padding: var(--coin-comp-segmented-padding, 4px);
+  width: 100%;
+  max-width: 320px; /* Sensible default for mobile friendly forms */
+  box-sizing: border-box;
+}
+
+.coin-segmented--disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.coin-segmented--md {
+  height: var(--coin-comp-segmented-height);
+}
+
+.coin-segmented--sm {
+  height: var(--coin-comp-segmented-height-sm);
+}
+
+/* The red slider pill */
+.coin-segmented-indicator {
+  position: absolute;
+  top: var(--coin-comp-segmented-padding, 4px);
+  bottom: var(--coin-comp-segmented-padding, 4px);
+  left: var(--coin-comp-segmented-padding, 4px);
+  width: calc(50% - var(--coin-comp-segmented-padding, 4px));
+  background-color: var(--coin-comp-segmented-selected);
+  border-radius: var(--coin-radius-full);
+  transition: transform var(--coin-duration-normal) var(--coin-ease-bounce);
+  z-index: 1;
+}
+
+.coin-segmented-button {
+  flex: 1;
+  appearance: none;
+  border: none;
+  background: transparent;
+  padding: 0 var(--coin-space-4);
+  margin: 0;
+  text-align: center;
+  font-family: var(--coin-font-sans);
+  font-weight: var(--coin-fw-semibold);
+  font-size: var(--coin-text-sm);
+  color: var(--coin-comp-segmented-text-off);
+  cursor: pointer;
+  border-radius: var(--coin-radius-full);
+  position: relative;
+  z-index: 2; /* Keep text above the indicator */
+  transition: color var(--coin-duration-normal) var(--coin-ease-standard);
+  white-space: nowrap;
+}
+
+.coin-segmented-button--active {
+  color: var(--coin-comp-segmented-text-on);
+}
+
+.coin-segmented-button:focus-visible {
+  outline: 2px solid var(--coin-brand);
+  outline-offset: 2px;
+}
+
+.coin-segmented--disabled .coin-segmented-button {
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coin-segmented-indicator, .coin-segmented-button {
+    transition: none;
+  }
+}
