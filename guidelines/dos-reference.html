@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Design Operating System — Coin Poker</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cabinet+Grotesk:wght@400;500;700;800;900&family=Fira+Code:wght@300;400;500&display=swap');
+
+  :root {
+    --bg: #06080f;
+    --surface: #0d1120;
+    --surface-2: #131828;
+    --border: #1e2540;
+    --accent: #4f8eff;
+    --accent-2: #7c5cfc;
+    --accent-glow: rgba(79,142,255,0.12);
+    --gold: #f0c050;
+    --text: #dde4f5;
+    --muted: #5a6585;
+    --p0: #ff5252;
+    --p1: #ff9f43;
+    --p2: #4fc3f7;
+    --p3: #a78bfa;
+    --green: #2ecc8e;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Fira Code', monospace;
+    font-size: 12.5px;
+    line-height: 1.75;
+    min-height: 100vh;
+  }
+
+  /* Background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(79,142,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(79,142,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .page {
+    position: relative;
+    z-index: 1;
+    max-width: 940px;
+    margin: 0 auto;
+    padding: 64px 32px 120px;
+  }
+
+  /* ── Header ── */
+  .header {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 48px;
+    margin-bottom: 72px;
+  }
+
+  .org-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    background: var(--accent-glow);
+    border: 1px solid rgba(79,142,255,0.25);
+    border-radius: 2px;
+    margin-bottom: 24px;
+  }
+
+  .org-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .org-name {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .title {
+    font-family: 'Cabinet Grotesk', sans-serif;
+    font-size: clamp(36px, 6vw, 64px);
+    font-weight: 900;
+    line-height: 1.0;
+    letter-spacing: -0.03em;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+
+  .title .highlight {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .subtitle {
+    margin-top: 16px;
+    color: var(--muted);
+    font-size: 12px;
+    max-width: 580px;
+    line-height: 1.8;
+  }
+
+  .meta-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 28px;
+    flex-wrap: wrap;
+  }
+
+  .tag {
+    font-size: 10px;
+    padding: 4px 10px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .tag.live { border-color: var(--accent); color: var(--accent); }
+  .tag.gold { border-color: var(--gold); color: var(--gold); }
+
+  /* ── Reporting Chain ── */
+  .chain {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin-bottom: 48px;
+    flex-wrap: wrap;
+  }
+
+  .chain-node {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 12px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 140px;
+  }
+
+  .chain-node:first-child { border-radius: 4px 0 0 4px; }
+  .chain-node:last-child { border-radius: 0 4px 4px 0; }
+
+  .chain-node.highlighted {
+    border-color: var(--accent);
+    background: var(--accent-glow);
+  }
+
+  .chain-role {
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+  }
+
+  .chain-title {
+    font-family: 'Cabinet Grotesk', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .chain-arrow {
+    color: var(--accent);
+    font-size: 16px;
+    padding: 0 4px;
+    opacity: 0.5;
+  }
+
+  /* ── Section ── */
+  .section {
+    margin-bottom: 68px;
+  }
+
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .section-num {
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  .section-title {
+    font-family: 'Cabinet Grotesk', sans-serif;
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .section-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── Note ── */
+  .note {
+    background: var(--accent-glow);
+    border: 1px solid rgba(79,142,255,0.18);
+    border-radius: 3px;
+    padding: 14px 20px;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 12px;
+    line-height: 1.7;
+  }
+
+  .note strong { color: var(--accent); font-weight: 500; }
+
+  .note.warn {
+    background: rgba(255,82,82,0.06);
+    border-color: rgba(255,82,82,0.2);
+  }
+  .note.warn strong { color: var(--p0); }
+
+  /* ── Layer Stack ── */
+  .layer-stack { display: flex; flex-direction: column; gap: 2px; }
+
+  .layer-item {
+    display: grid;
+    grid-template-columns: 130px 1fr;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .layer-label {
+    padding: 18px 16px;
+    background: var(--surface-2);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .layer-name {
+    font-family: 'Cabinet Grotesk', sans-serif;
+    font-weight: 800;
+    font-size: 13px;
+    color: var(--accent);
+  }
+
+  .layer-shape {
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .layer-content {
+    padding: 16px 24px;
+    background: var(--surface);
+  }
+
+  .layer-desc {
+    color: var(--text);
+    font-size: 12px;
+    margin-bottom: 10px;
+  }
+
+  .layer-questions {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .layer-questions li {
+    font-size: 11px;
+    color: var(--muted);
+    padding-left: 14px;
+    position: relative;
+  }
+
+  .layer-questions li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    opacity: 0.5;
+  }
+
+  /* ── SRTC ── */
+  .srtc-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+  }
+
+  .srtc-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 22px 24px;
+    border-radius: 3px;
+  }
+
+  .srtc-letter {
+    font-family: 'Cabinet Grotesk', sans-serif;
+    font-size: 36px;
+    font-weight: 900;
+    line-height: 1;
+    margin-bottom: 4px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .srtc-name {
+    font-family: 'Cabinet Grotesk', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 14px;
+  }
+
+  .srtc-questions { list-style: none; display: flex; flex-direction: column; gap: 7px; }
+
+  .srtc-questions li {
+    font-size: 11px;
+    color: var(--muted);
+    padding-left: 12px;
+    position: relative;
+  }
+
+  .srtc-questions li::before {
+    content: '·';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-size: 18px;
+    line-height: 1.1;
+  }
+
+  /* ── Priority ── */
+  .priority-stack { display: flex; flex-direction: column; gap: 2px; }
+
+  .priority-item {
+    display: grid;
+    grid-template-columns: 56px 1fr 200px;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .p-badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Cabinet Grotesk', sans-serif;
+    font-size: 15px;
+    font-weight: 900;
+    padding: 20px 0;
+  }
+
+  .priority-item.p0 .p-badge { background: rgba(255,82,82,0.12); color: var(--p0); }
+  .priority-item.p1 .p-badge { background: rgba(255,159,67,0.12); color: var(--p1); }
+  .priority-item.p2 .p-badge { background: rgba(79,195,247,0.12); color: var(--p2); }
+  .priority-item.p3 .p-badge { background: rgba(167,139,250,0.12); color: var(--p3); }
+
+  .p-info {
+    padding: 14px 20px;
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+  }
+
+  .p-title {
+    font-family: 'Cabinet Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--text);
+  }
+
+  .p-desc { font-size: 11px; color: var(--muted); }
+
+  .p-rule {
+    padding: 14px 20px;
+    background: var(--surface-2);
+    border-left: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+  }
+
+  .p-rule span { font-size: 10px; color: var(--muted); text-align: right; }
+
+  /* ── Mode ── */
+  .mode-track {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 2px;
+  }
+
+  .mode-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 22px 18px;
+    border-radius: 3px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .mode-card.target { border-color: var(--accent); }
+
+  .mode-card.target::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  }
+
+  .mode-card.target::after {
+    content: 'AIM HERE';
+    position: absolute;
+    top: 10px; right: 10px;
+    font-size: 8px;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    border: 1px solid rgba(79,142,255,0.4);
+    padding: 2px 6px;
+    border-radius: 2px;
+  }
+
+  .mode-level { font-size: 9px; color: var(--muted); letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 5px; }
+  .mode-name { font-family: 'Cabinet Grotesk', sans-serif; font-weight: 800; font-size: 17px; color: var(--text); margin-bottom: 14px; }
+
+  .mode-traits { list-style: none; display: flex; flex-direction: column; gap: 7px; }
+  .mode-traits li { font-size: 11px; color: var(--muted); padding-left: 14px; position: relative; }
+  .mode-traits li::before { content: '·'; position: absolute; left: 0; color: var(--accent); font-size: 18px; line-height: 1.1; }
+
+  /* ── Checklist ── */
+  .checklist-phases {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 2px;
+  }
+
+  .checklist-phase {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .phase-header {
+    padding: 11px 16px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+    font-family: 'Cabinet Grotesk', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .checklist-items { padding: 16px; list-style: none; display: flex; flex-direction: column; gap: 9px; }
+  .checklist-items li { font-size: 11px; color: var(--muted); padding-left: 20px; position: relative; line-height: 1.5; }
+  .checklist-items li::before { content: '☐'; position: absolute; left: 0; color: var(--border); font-size: 13px; line-height: 1.3; }
+
+  /* ── System Loop ── */
+  .loop-row {
+    display: flex;
+    align-items: stretch;
+    gap: 2px;
+    flex-wrap: wrap;
+  }
+
+  .loop-node {
+    flex: 1;
+    min-width: 90px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 16px 12px;
+    text-align: center;
+    border-radius: 3px;
+  }
+
+  .loop-node-title { font-family: 'Cabinet Grotesk', sans-serif; font-weight: 700; font-size: 12px; color: var(--text); margin-bottom: 5px; }
+  .loop-node-desc { font-size: 10px; color: var(--muted); }
+
+  .loop-arrow { display: flex; align-items: center; color: var(--accent); font-size: 14px; padding: 0 2px; opacity: 0.4; }
+
+  /* ── Comms ── */
+  .comms-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .comms-header {
+    padding: 11px 20px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+  }
+
+  .comms-template { padding: 20px 24px; display: flex; flex-direction: column; gap: 14px; }
+
+  .comms-field { display: grid; grid-template-columns: 110px 1fr; gap: 16px; align-items: baseline; }
+  .comms-key { font-size: 10px; color: var(--accent); letter-spacing: 0.12em; text-transform: uppercase; }
+  .comms-val { font-size: 11px; color: var(--muted); border-bottom: 1px dashed var(--border); padding-bottom: 4px; }
+
+  /* ── Onboarding ── */
+  .onboard-steps { display: flex; flex-direction: column; gap: 2px; }
+
+  .onboard-step {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .step-num {
+    background: var(--surface-2);
+    border-right: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Cabinet Grotesk', sans-serif;
+    font-size: 16px;
+    font-weight: 900;
+    color: var(--accent);
+  }
+
+  .step-content { padding: 14px 20px; }
+  .step-title { font-family: 'Cabinet Grotesk', sans-serif; font-size: 12px; font-weight: 700; color: var(--text); margin-bottom: 5px; }
+  .step-detail { font-size: 11px; color: var(--muted); }
+
+  /* ── Roadmap Integration ── */
+  .roadmap-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+  }
+
+  .roadmap-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .roadmap-phase-header {
+    padding: 10px 16px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+    font-family: 'Cabinet Grotesk', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--gold);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .roadmap-items { padding: 14px 16px; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .roadmap-items li { font-size: 11px; color: var(--muted); padding-left: 14px; position: relative; }
+  .roadmap-items li::before { content: '·'; position: absolute; left: 0; color: var(--gold); font-size: 18px; line-height: 1.1; }
+
+  /* ── Escalation ── */
+  .escalation-table { width: 100%; border-collapse: collapse; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
+  .escalation-table th {
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 14px;
+    text-align: left;
+    font-size: 9px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    font-weight: 500;
+  }
+  .escalation-table td { padding: 12px 14px; border-bottom: 1px solid var(--border); font-size: 11px; color: var(--muted); background: var(--surface); }
+  .escalation-table tr:last-child td { border-bottom: none; }
+
+  .level-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 2px;
+    font-size: 10px;
+    font-weight: 500;
+  }
+  .level-badge.red { background: rgba(255,82,82,0.12); color: var(--p0); }
+  .level-badge.orange { background: rgba(255,159,67,0.12); color: var(--p1); }
+  .level-badge.blue { background: rgba(79,195,247,0.12); color: var(--p2); }
+
+  /* ── Tooling ── */
+  .tool-row {
+    display: grid;
+    grid-template-columns: 150px 1fr 1fr;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 2px;
+  }
+
+  .tool-phase { padding: 14px 16px; background: var(--surface-2); border-right: 1px solid var(--border); font-family: 'Cabinet Grotesk', sans-serif; font-size: 11px; font-weight: 700; color: var(--text); display: flex; align-items: center; }
+  .tool-stack, .tool-output { padding: 14px 16px; border-left: 1px solid var(--border); font-size: 11px; color: var(--muted); display: flex; align-items: center; }
+
+  /* ── Failure / Success ── */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+
+  .col-block { background: var(--surface); border: 1px solid var(--border); border-radius: 3px; overflow: hidden; }
+
+  .col-header { padding: 11px 16px; border-bottom: 1px solid var(--border); font-family: 'Cabinet Grotesk', sans-serif; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; }
+  .col-header.danger { color: var(--p0); background: rgba(255,82,82,0.06); }
+  .col-header.success { color: var(--green); background: rgba(46,204,142,0.06); }
+
+  .col-list { padding: 16px; list-style: none; display: flex; flex-direction: column; gap: 9px; }
+  .col-list li { font-size: 11px; color: var(--muted); padding-left: 16px; position: relative; line-height: 1.5; }
+  .col-list.fail li::before { content: '✕'; position: absolute; left: 0; color: var(--p0); font-size: 10px; line-height: 1.8; }
+  .col-list.win li::before { content: '✓'; position: absolute; left: 0; color: var(--green); font-size: 10px; line-height: 1.8; }
+
+  /* ── XP ── */
+  .xp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin-bottom: 2px; }
+
+  .xp-card { background: var(--surface); border: 1px solid var(--border); padding: 16px 18px; border-radius: 3px; display: flex; flex-direction: column; gap: 6px; }
+  .xp-action { font-size: 11px; color: var(--text); }
+  .xp-value { font-family: 'Cabinet Grotesk', sans-serif; font-size: 22px; font-weight: 900; background: linear-gradient(135deg, var(--accent), var(--accent-2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .xp-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
+
+  @media (max-width: 640px) {
+    .srtc-grid, .two-col, .checklist-phases, .mode-track, .xp-grid, .roadmap-grid { grid-template-columns: 1fr; }
+    .layer-item, .tool-row { grid-template-columns: 1fr; }
+    .layer-label, .tool-phase { border-right: none; border-bottom: 1px solid var(--border); }
+    .p-rule { display: none; }
+    .priority-item { grid-template-columns: 56px 1fr; }
+    .comms-field { grid-template-columns: 1fr; gap: 4px; }
+    .loop-arrow { display: none; }
+    .chain { flex-direction: column; }
+    .chain-node { border-radius: 3px !important; }
+    .chain-arrow { transform: rotate(90deg); }
+    .page { padding: 32px 16px 80px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="org-badge">
+      <div class="org-dot"></div>
+      <span class="org-name">Coin Poker · Design Team · Internal</span>
+    </div>
+    <h1 class="title">Design<br><span class="highlight">Operating</span><br>System</h1>
+    <p class="subtitle">The operating standard for the Coin Poker design team. Not a style guide. Not a process checklist. The way we think, prioritize, communicate, and own outcomes — across every project, at every level.</p>
+    <div class="meta-row">
+      <span class="tag live">v1.0 · Active</span>
+      <span class="tag gold">Design-Led Org</span>
+      <span class="tag">5+ Designers</span>
+      <span class="tag">Internal Use Only</span>
+      <span class="tag">Apr 2026</span>
+    </div>
+  </div>
+
+  <!-- Org Structure -->
+  <div class="section">
+    <div class="section-label">
+      <span class="section-num">00</span>
+      <span class="section-title">Reporting Structure</span>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="chain">
+      <div class="chain-node highlighted">
+        <div class="chain-role">Individual Contributor</div>
+        <div class="chain-title">Product Designer</div>
+      </div>
+      <div class="chain-arrow">→</div>
+      <div class="chain-node highlighted">
+        <div class="chain-role">Team Lead</div>
+        <div class="chain-title">Design Lead</div>
+      </div>
+      <div class="chain-arrow">→</div>
+      <div class="chain-node">
+        <div class="chain-role">Function Head</div>
+        <div class="chain-title">VP Design</div>
+      </div>
+    </div>
+
+    <div class="note"><strong>No PM layer.</strong> Design owns its roadmap. This means more autonomy — and more responsibility for clarity, sequencing, and stakeholder communication. DOS fills the structure that a PM layer would otherwise provide.</div>
+  </div>
+
+  <!-- 01 Three Layer Model -->
+  <div class="section">
+    <div class="section-label">
+      <span class="section-num">01</span>
+      <span class="section-title">Three-Layer Model</span>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="layer-stack">
+      <div class="layer-item">
+        <div class="layer-label">
+          <div class="layer-name">Initiative</div>
+          <div class="layer-shape">Org level</div>
+        </div>
+        <div class="layer-content">
+          <div class="layer-desc">A company-level product goal. Lives on the design roadmap. Owned by Design Lead or VP Design. Directly tied to retention, monetization, or platform growth.</div>
+          <ul class="layer-questions">
+            <li>What product or business metric does this initiative move?</li>
+            <li>Which team or squad is this aligned to?</li>
+            <li>Who is the final approver — Design Lead or VP Design?</li>
+            <li>What does failure cost Coin Poker in user terms?</li>
+          </ul>
+        </div>
+      </div>
+      <div class="layer-item">
+        <div class="layer-label">
+          <div class="layer-name">Assignment</div>
+          <div class="layer-shape">Team level</div>
+        </div>
+        <div class="layer-content">
+          <div class="layer-desc">A scoped design deliverable inside an initiative. Owned by one designer. Has a defined output, review point, and handoff path.</div>
+          <ul class="layer-questions">
+            <li>What is the single deliverable this assignment produces?</li>
+            <li>Which initiative does this feed into?</li>
+            <li>What other assignments are blocked until this is done?</li>
+            <li>Has scope been confirmed — not assumed?</li>
+          </ul>
+        </div>
+      </div>
+      <div class="layer-item">
+        <div class="layer-label">
+          <div class="layer-name">Task</div>
+          <div class="layer-shape">Individual</div>
+        </div>
+        <div class="layer-content">
+          <div class="layer-desc">Smallest unit of execution. Completable in one session. Tracked in Notion or sprint board. Never started without context of the layers above.</div>
+          <ul class="layer-questions">
+            <li>Which assignment does this belong to?</li>
+            <li>Is this the right task, or just the easy next step?</li>
+            <li>Has this been done before? Should it be systemized?</li>
+            <li>Is there a blocker that needs escalation before starting?</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="note"><strong>Rule:</strong> Never execute a task without knowing its assignment and initiative context. If unclear — stop and ask the Design Lead before starting, not after.</div>
+  </div>
+
+  <!-- 02 SRTC -->
+  <div class="section">
+    <div class="section-label">
+      <span class="section-num">02</span>
+      <span class="section-title">Core Framework — S.R.T.C.</span>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="srtc-grid">
+      <div class="srtc-card">
+        <div class="srtc-letter">S</div>
+        <div class="srtc-name">Scope</div>
+        <ul class="srtc-questions">
+          <li>What screens, flows, states are included?</li>
+          <li>What is explicitly out of scope?</li>
+          <li>Is this scoped at component, flow, or feature level?</li>
+          <li>What triggers a scope change request?</li>
+        </ul>
+      </div>
+      <div class="srtc-card">
+        <div class="srtc-letter">R</div>
+        <div class="srtc-name">Responsibility</div>
+        <ul class="srtc-questions">
+          <li>Which designer owns this end-to-end?</li>
+          <li>Is Design Lead review required before handoff?</li>
+          <li>Who does engineering receive this from?</li>
+          <li>Is there a cross-functional dependency (eng, product, brand)?</li>
+        </ul>
+      </div>
+      <div class="srtc-card">
+        <div class="srtc-letter">T</div>
+        <div class="srtc-name">Timeline</div>
+        <ul class="srtc-questions">
+          <li>What is the hard handoff date to engineering?</li>
+          <li>When is design review scheduled?</li>
+          <li>Is the timeline accounting for QA and revision rounds?</li>
+          <li>What's the buffer if a blocker appears mid-work?</li>
+        </ul>
+      </div>
+      <div class="srtc-card">
+        <div class="srtc-letter">C</div>
+        <div class="srtc-name">Communication</div>
+        <ul class="srtc-questions">
+          <li>Who needs async updates — Design Lead, VP Design, eng?</li>
+          <li>What format — Notion update, Figma comment, stand-up?</li>
+          <li>When does a blocker escalate beyond the team?</li>
+          <li>Is there a cross-team dependency that needs a sync?</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="note"><strong>Rule:</strong> SRTC is a pre-flight check. No task starts without all four confirmed. Missing even one is a rework risk — especially with no PM layer to catch gaps.</div>
+  </div>
+
+  <!-- 03 Priority -->
+  <div class="section">
+    <div class="section-label">
+      <span class="section-num">03</span>
+      <span class="section-title">Priority System</span>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="priority-stack">
+      <div class="priority-item p0">
+        <div class="p-badge">P0</div>
+        <div class="p-info">
+          <div class="p-title">Core Product Work</div>
+          <div class="p-desc">Live feature design · Critical user flows · Monetization or retention-impacting work · Eng-ready handoffs</div>
+        </div>
+        <div class="p-rule"><span>Never delayed. Blocker escalated same day to Design Lead.</span></div>
+      </div>
+      <div class="priority-item p1">
+        <div class="p-badge">P1</div>
+        <div class="p-info">
+          <div class="p-title">System &amp; Design Infrastructure</div>
+          <div class="p-desc">Design system updates · Component library · Figma org · Shared patterns · Workflow optimization</div>
+        </div>
+        <div class="p-rule"><span>Multiplies team output. Treat as strategic investment.</span></div>
+      </div>
+      <div class="priority-item p2">
+        <div class="p-badge">P2</div>
+        <div class="p-info">
+          <div class="p-title">Explorations &amp; Concept Work</div>
+          <div class="p-desc">New feature concepts · UX experiments · Speculative flows · Next-quarter thinking</div>
+        </div>
+        <div class="p-rule"><span>Scheduled in roadmap. Not reactive or ad hoc.</span></div>
+      </div>
+      <div class="priority-item p3">
+        <div class="p-badge">P3</div>
+        <div class="p-info">
+          <div class="p-title">Internal Visibility &amp; Documentation</div>
+          <div class="p-desc">Internal case studies · Design retrospectives · Onboarding docs · Team knowledge base</div>
+        </div>
+        <div class="p-rule"><span>Batched. Never at cost of P0–P2.</span></div>
+      </div>
+    </div>
+
+    <div class="note warn"><strong>Conflict rule:</strong> Always resolve P0 → P1 → P2 → P3. If P3 never gets addressed across multiple sprints, that's a capacity signal — audit P0 load with the Design Lead before cutting P3 permanently.</div>
+  </div>
+
+  <!-- 04 Roadmap Integration -->
+  <div class="section">
+    <div class="section-label">
+      <span class="section-num">04</span>
+      <span class="section-title">Roadmap Integration — Design-Led Org</span>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="roadmap-grid">
+      <div class="roadmap-card">
+        <div class="roadmap-phase-header">Now · Active Sprint</div>
+        <ul class="roadmap-items">
+          <li>P0 items in execution</li>
+          <li>SRTC confirmed for all active tasks</li>
+          <li>Design Lead review scheduled</li>
+          <li>Eng handoffs tracked and dated</li>
+          <li>Blockers surfaced in stand-up</li>
+        </ul>
+      </div>
+      <div class="roadmap-card">
+        <div class="roadmap-phase-header">Next · Queued</div>
+        <ul class="roadmap-items">
+          <li>P0 + P1 items scoped and SRTC'd</li>
+          <li>Dependencies identified</li>
+          <li>Ownership assigned per designer</li>
+          <li>VP Design aligned on priorities</li>
+          <li>Exploration items slotted as P2</li>
+        </ul>
+      </div>
+      <div class="roadmap-card">
+        <div class="roadmap-phase-header">Later · Horizon</div>
+        <ul class="roadmap-items">
+          <li>Speculative features and concepts</li>
+          <li>Design system investments</li>
+          <li>Platform-level UX improvements</li>
+          <li>Research and benchmarking</li>
+          <li>Team process upgrades</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="note"><strong>Cadence:</strong> Roadmap reviewed weekly at Design Lead level. VP Design sync bi-weekly or on initiative kickoff. No silent reprioritization — any change to Now column is communicated to the full team.</div>
+  </div>
+
+  <!-- 05 Mode Shift -->
+  <div class="section">
+    <div class="section-label">
+      <span class="section-num">05</span>
+      <span class="section-title">Mode Shift Expectation</span>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="mode-track">
+      <div class="mode-card">
+        <div class="mode-level">Mode 1</div>
+        <div class="mode-name">Executor</div>
+        <ul class="mode-traits">
+          <li>Completes assigned tasks</li>
+          <li>Follows direction given</li>
+          <li>Waits for next steps</li>
+          <li>Acceptable only during onboarding</li>
+        </ul>
+      </div>
+      <div class="mode-card">
+        <div class="mode-level">Mode 2 · Team Default</div>
+        <div class="mode-name">Owner</div>
+        <ul class="mode-traits">
+          <li>Understands assignment goal</li>
+          <li>Proactively improves output quality</li>
+          <li>Flags risks before they escalate</li>
+          <li>Asks sharper questions upfront</li>
+        </ul>
+      </div>
+      <div class="mode-card target">
+        <div class="mode-level">Mode 3</div>
+        <div class="mode-name">Leader</div>
+        <ul class="mode-traits">
+          <li>Connects work to product outcome</li>
+          <li>Drives decisions, doesn't wait for them</li>
+          <li>Builds systems from repeat patterns</li>
+          <li>Reduces Design Lead review burden</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="note"><strong>Default expectation across all designers: Owner.</strong> Executor mode is acceptable in first 30 days. After that, persistent executor behavior is a misalignment with how this team operates. Design Leads are expected to operate at Leader mode.</div>
+  </div>
+
+  <!-- 06 Execution Checklist -->
+  <div class="section">
+    <div class="section-label">
+      <span class="section-num">06</span>
+      <span class="section-title">Task Execution Checklist</span>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="checklist-phases">
+      <div class="checklist-phase">
+        <div class="phase-header">Before Starting</div>
+        <ul class="checklist-items">
+          <li>Initiative context clear?</li>
+          <li>Scope defined — not assumed?</li>
+          <li>SRTC completed with Design Lead?</li>
+          <li>Dependencies mapped?</li>
+          <li>Priority confirmed against roadmap?</li>
+          <li>Solving the right problem, not just next task?</li>
+        </ul>
+      </div>
+      <div class="checklist-phase">
+        <div class="phase-header">During Execution</div>
+        <ul class="checklist-items">
+          <li>Solving root cause or surface symptom?</li>
+          <li>Can this be a reusable component?</li>
+          <li>Any scope drift spotted? Flag immediately.</li>
+          <li>Is Figma work organized for eng handoff?</li>
+          <li>Any blocker needing escalation today?</li>
+        </ul>
+      </div>
+      <div class="checklist-phase">
+        <div class="phase-header">After Execution</div>
+        <ul class="checklist-items">
+          <li>Update shared — Done / Next / Blocker</li>
+          <li>Output reviewed against brief?</li>
+          <li>New patterns documented in design system?</li>
+          <li>Figma file clean and handoff-ready?</li>
+          <li>Design Lead review booked if required?</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- 07 System Thinking Rule -->
+  <div class="section">
+    <div class="section-label">
+      <span class="section-num">07</span>
+      <span class="section-title">System Thinking Rule</span>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="loop-row">
+      <div class="loop-node">
+        <div class="loop-node-title">Repeat ×2</div>
+        <div class="loop-node-desc">Any design pattern done more than twice</div>
+      </div>
+      <div class="loop-arrow">→</div>
+      <div class="loop-node">
+        <div class="loop-node-title">Identify</div>
+        <div class="loop-node-desc">Component · Token · Template · Guideline</div>
+      </div>
+      <div class="loop-arrow">→</div>
+      <div class="loop-node">
+        <div class="loop-node-title">Build</div>
+        <div class="loop-node-desc">Reusable. Named. Versioned in Figma.</div>
+      </div>
+      <div class="loop-arrow">→</div>
+      <div class="loop-node">
+        <div class="loop-node-title">Document</div>
+        <div class="loop-node-desc">Notion · Figma library · Usage notes</div>
+      </div>
+      <div class="loop-arrow">→</div>
+      <div class="loop-node">
+        <div class="loop-node-title">Ship to Team</div>
+        <div class="loop-node-desc">Announce. Reduce effort for everyone.</div>
+      </div>
+    </div>
+
+    <div class="note"><strong>Efficiency &gt; Effort.</strong> If any designer is redoing the same pattern for a third time without a system, that's a P1 debt item. Raise it in the next Design Lead sync.</div>
+  </div>
+
+  <!-- 08 Communication Protocol -->
+  <div class="section">
+    <div class="section-label">
+      <span class="section-num">08</span>
+      <span class="section-title">Communication Protocol</span>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="comms-block">
+      <div class="comms-header">Standard Update Template — Every Status, Every Time</div>
+      <div class="comms-template">
+        <div class="comms-field">
+          <span class="comms-key">Done</span>
+          <span class="comms-val">What was completed. Specific — not "worked on X." Link Figma frames where relevant.</span>
+        </div>
+        <div class="comms-field">
+          <span class="comms-key">Next</span>
+          <span class="comms-val">What is being worked on next. Confirms direction with Design Lead.</span>
+        </div>
+        <div class="comms-field">
+          <span class="comms-key">Blocker</span>
+          <span class="comms-val">Anything slowing or stopping progress. No blocker = state that explicitly. No ambiguity.</span>
+        </div>
+        <div class="comms-field">
+          <span class="comms-key">ETA</span>
+          <span class="comms-val">Expected delivery date for current task. If changed from last update, say why.</span>
+        </div>
+        <div class="comms-field">
+          <span class="comms-key">Review needed</span>
+          <span class="comms-val">Does this need Design Lead review before proceeding? If yes, book it — don't assume.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="note"><strong>No silent execution.</strong> With no PM layer, the design team IS the communication layer. If work is happening with no visibility, it creates risk for eng, product, and leadership. Updates are not admin — they are part of the deliverable.</div>
+  </div>
+
+  <!-- 09 Onboarding -->
+  <div class="section">
+    <div class="section-label">
+      <span class="section-num">09</span>
+      <span class="section-title">Onboarding Into DOS — First 30 Days</span>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="onboard-steps">
+      <div class="onboard-step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <div class="step-title">Days 1–3 · Context Immersion</div>
+          <div class="step-detail">Read DOS in full. Review Coin Poker design system in Figma. No independent task execution yet. Ask clarifying questions about team structure, sprint cadence, and Figma file organisation.</div>
+        </div>
+      </div>
+      <div class="onboard-step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <div class="step-title">Days 4–7 · Shadowed Execution</div>
+          <div class="step-detail">Assigned one P1 or P2 scoped task. SRTC confirmed with Design Lead before starting. All three checklist phases completed. Daily update shared in team channel.</div>
+        </div>
+      </div>
+      <div class="onboard-step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <div class="step-title">Days 8–20 · Owned Execution</div>
+          <div class="step-detail">Operates independently with Design Lead check-ins. Applies priority system against roadmap. Identifies at least one systemization opportunity. Flags blockers same day — not end of sprint.</div>
+        </div>
+      </div>
+      <div class="onboard-step">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <div class="step-title">Days 21–30 · Owner Assessment</div>
+          <div class="step-detail">Design Lead review: Is SRTC being completed before starting? Are questions sharper than week one? Did any output feed the design system? Is the designer at Owner mode or still Executor?</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 10 Escalation -->
+  <div class="section">
+    <div class="section-label">
+      <span class="section-num">10</span>
+      <span class="section-title">Escalation Logic</span>
+      <div class="section-line"></div>
+    </div>
+
+    <table class="escalation-table">
+      <thead>
+        <tr>
+          <th>Situation</th>
+          <th>Level</th>
+          <th>Escalate To</th>
+          <th>Deadline</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>P0 task blocked — eng handoff at risk</td>
+          <td><span class="level-badge red">Critical</span></td>
+          <td>Design Lead → VP Design</td>
+          <td>Same day, not end of sprint</td>
+        </tr>
+        <tr>
+          <td>Scope creep identified mid-task</td>
+          <td><span class="level-badge red">Critical</span></td>
+          <td>Design Lead — document in Notion</td>
+          <td>Before continuing work</td>
+        </tr>
+        <tr>
+          <td>Eng handoff timeline at risk</td>
+          <td><span class="level-badge orange">High</span></td>
+          <td>Design Lead + engineering contact</td>
+          <td>48hrs before deadline</td>
+        </tr>
+        <tr>
+          <td>Cross-team dependency missing</td>
+          <td><span class="level-badge orange">High</span></td>
+          <td>Design Lead to broker</td>
+          <td>Within 24hrs of identification</td>
+        </tr>
+        <tr>
+          <td>Brief or initiative context unclear</td>
+          <td><span class="level-badge blue">Medium</span></td>
+          <td>Design Lead</td>
+          <td>Before task starts — not after</td>
+        </tr>
+        <tr>
+          <td>Design system conflict or gap found</td>
+          <td><span class="level-badge blue">Medium</span></td>
+          <td>Design Lead for triage and P1 scheduling</td>
+          <td>Log same day, schedule next sprint</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="note"><strong>Escalation is operational maturity.</strong> The flat structure (no PM layer) means designers carry more escalation responsibility. Swallowing blockers and delivering late is the highest-cost failure mode for this team.</div>
+  </div>
+
+  <!-- 11 Tooling Layer -->
+  <div class="section">
+    <div class="section-label">
+      <span class="section-num">11</span>
+      <span class="section-title">Tooling Layer</span>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="tool-row">
+      <div class="tool-phase">Design</div>
+      <div class="tool-stack">Figma — systems-first, component logic before visuals</div>
+      <div class="tool-output">Components · Flows · Eng-ready handoff frames</div>
+    </div>
+    <div class="tool-row">
+      <div class="tool-phase">Design System</div>
+      <div class="tool-stack">Figma library — shared tokens, components, variants</div>
+      <div class="tool-output">Source of truth for all product UI</div>
+    </div>
+    <div class="tool-row">
+      <div class="tool-phase">Planning</div>
+      <div class="tool-stack">Notion — roadmap, SRTC docs, sprint board, assignments</div>
+      <div class="tool-output">Transparency across all active work</div>
+    </div>
+    <div class="tool-row">
+      <div class="tool-phase">Comms</div>
+      <div class="tool-stack">Slack / team channel — updates, blockers, async reviews</div>
+      <div class="tool-output">No silent execution. Daily cadence.</div>
+    </div>
+    <div class="tool-row">
+      <div class="tool-phase">QA</div>
+      <div class="tool-stack">Design Lead review → Eng review → Final sign-off</div>
+      <div class="tool-output">Nothing ships without full loop completion</div>
+    </div>
+  </div>
+
+  <!-- 12 Failure / Success -->
+  <div class="section">
+    <div class="section-label">
+      <span class="section-num">12</span>
+      <span class="section-title">Failure Modes vs Success Signals</span>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="two-col">
+      <div class="col-block">
+        <div class="col-header danger">Failure Modes — Avoid</div>
+        <ul class="col-list fail">
+          <li>Task execution with no initiative context</li>
+          <li>Starting without SRTC confirmation</li>
+          <li>Silent work — no updates across multiple days</li>
+          <li>Swallowing blockers until they become crises</li>
+          <li>Scope creep absorbed without flagging it</li>
+          <li>Reinventing patterns instead of using the design system</li>
+          <li>Executor mode beyond first 30 days</li>
+          <li>Treating eng handoff as design team's finish line</li>
+        </ul>
+      </div>
+      <div class="col-block">
+        <div class="col-header success">Success Signals — Growing</div>
+        <ul class="col-list win">
+          <li>Asking sharper questions before starting</li>
+          <li>Rework decreasing sprint over sprint</li>
+          <li>Feeding the design system — not just consuming it</li>
+          <li>Handling multiple assignments without chaos</li>
+          <li>Flagging blockers before they break deadlines</li>
+          <li>Delivering at Owner mode consistently</li>
+          <li>Reducing Design Lead review burden over time</li>
+          <li>Building systems, not just screens</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- 13 XP Layer -->
+  <div class="section">
+    <div class="section-label">
+      <span class="section-num">13</span>
+      <span class="section-title">Optional: XP Gamification Layer</span>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="xp-grid">
+      <div class="xp-card">
+        <div class="xp-action">Deliver task on time with clean handoff</div>
+        <div class="xp-value">+1 XP</div>
+        <div class="xp-label">Base execution</div>
+      </div>
+      <div class="xp-card">
+        <div class="xp-action">Add reusable component to design system</div>
+        <div class="xp-value">+3 XP</div>
+        <div class="xp-label">System multiplier</div>
+      </div>
+      <div class="xp-card">
+        <div class="xp-action">Prevent a rework loop via early flag</div>
+        <div class="xp-value">+2 XP</div>
+        <div class="xp-label">Quality bonus</div>
+      </div>
+      <div class="xp-card">
+        <div class="xp-action">Complete SRTC before every task this sprint</div>
+        <div class="xp-value">+1 XP</div>
+        <div class="xp-label">Process compliance</div>
+      </div>
+      <div class="xp-card">
+        <div class="xp-action">Operate at Leader mode on a full assignment</div>
+        <div class="xp-value">+3 XP</div>
+        <div class="xp-label">Leadership multiplier</div>
+      </div>
+      <div class="xp-card">
+        <div class="xp-action">Document a process or pattern for the team</div>
+        <div class="xp-value">+2 XP</div>
+        <div class="xp-label">Knowledge contribution</div>
+      </div>
+    </div>
+
+    <div class="note"><strong>Scoring cadence:</strong> Reviewed weekly by Design Lead. Monthly summary shared with VP Design. Persistent low scores = coaching conversation, not punishment. XP is a growth signal, not a performance metric.</div>
+  </div>
+
+</div>
+</body>
+</html>

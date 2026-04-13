@@ -1,0 +1,222 @@
+/**
+ * Coin Design System — CSS Custom Properties
+ * ============================================
+ * Source: CP_Desktop-System (Figma)
+ * Version: 1.0.0
+ * Generated: 2026-04-10
+ *
+ * Usage:
+ *   @import 'coin-ds/tokens/index.css';
+ *
+ * All tokens follow the pattern: --coin-{category}-{name}
+ * Component tokens follow:       --coin-comp-{component}-{property}
+ */
+
+:root {
+
+  /* ── Primitives: Red ── */
+  --coin-red-900:    #7B0A06;
+  --coin-red-800:    #A01109;
+  --coin-red-700:    #B5140C;
+  --coin-red-600:    #C0180C;   /* Brand Red — primary CTA */
+  --coin-red-500:    #E0241A;
+  --coin-red-400:    #F0453B;
+  --coin-red-300:    #F87C74;
+  --coin-red-200:    #FBB0AA;
+  --coin-red-100:    #FDE3E1;
+
+  /* ── Primitives: White ── */
+  --coin-white:        #FFFFFF;
+  --coin-white-warm:   #FFFBFC;  /* Toggle thumb fill */
+  --coin-white-a24:    rgba(255,255,255,0.24); /* Track-off fill */
+  --coin-white-a16:    rgba(255,255,255,0.16);
+  --coin-white-a08:    rgba(255,255,255,0.08);
+
+  /* ── Primitives: Grey ── */
+  --coin-grey-900:   #111214;
+  --coin-grey-800:   #18191D;
+  --coin-grey-700:   #202125;   /* Segmented container bg */
+  --coin-grey-600:   #2C2D32;
+  --coin-grey-500:   #3D3E44;
+  --coin-grey-400:   #6B6C73;
+  --coin-grey-300:   #9A9BA3;
+  --coin-grey-200:   #BDBDBD;   /* Inactive text */
+  --coin-grey-100:   #E0E0E0;
+  --coin-grey-50:    #F5F5F5;
+
+  /* ── Primitives: Black ── */
+  --coin-black:        #000000;
+  --coin-black-a60:    rgba(0,0,0,0.60);
+  --coin-black-a40:    rgba(0,0,0,0.40);
+  --coin-black-a20:    rgba(0,0,0,0.20);
+
+  /* ── Primitives: Green ── */
+  --coin-green-600:  #1B7F3B;
+  --coin-green-500:  #21A04A;
+  --coin-green-400:  #35C060;
+  --coin-green-300:  #6DD98A;
+  --coin-green-100:  #D6F5DF;
+
+  /* ── Primitives: Gold ── */
+  --coin-gold-600:   #9A7200;
+  --coin-gold-500:   #C49400;
+  --coin-gold-400:   #F0B800;
+  --coin-gold-300:   #F5CC4D;
+  --coin-gold-100:   #FEF6D0;
+
+  /* ── Semantic: Background ── */
+  --coin-bg-base:      var(--coin-grey-900);
+  --coin-bg-surface:   var(--coin-grey-800);
+  --coin-bg-elevated:  var(--coin-grey-700);
+  --coin-bg-overlay:   var(--coin-black-a60);
+
+  /* ── Semantic: Brand ── */
+  --coin-brand:          var(--coin-red-600);
+  --coin-brand-hover:    var(--coin-red-700);
+  --coin-brand-active:   var(--coin-red-800);
+
+  /* ── Semantic: Text ── */
+  --coin-text-primary:    var(--coin-white);
+  --coin-text-secondary:  var(--coin-grey-300);
+  --coin-text-disabled:   var(--coin-grey-400);
+  --coin-text-inverse:    var(--coin-grey-900);
+  --coin-text-on-brand:   var(--coin-white);
+
+  /* ── Semantic: Border ── */
+  --coin-border:          var(--coin-grey-600);
+  --coin-border-subtle:   var(--coin-grey-700);
+  --coin-border-emphasis: var(--coin-white-a16);
+
+  /* ── Semantic: Status ── */
+  --coin-status-success:  var(--coin-green-400);
+  --coin-status-warning:  var(--coin-gold-400);
+  --coin-status-error:    var(--coin-red-500);
+  --coin-status-info:     #4FC3F7;
+
+  /* ── Component: Toggle ── */
+  --coin-comp-toggle-track-off:    rgba(255,255,255,0.24);
+  --coin-comp-toggle-track-on:     #C0180C;
+  --coin-comp-toggle-thumb:        #FFFBFC;
+
+  /* Track sizes */
+  --coin-comp-toggle-track-w-md:   44px;
+  --coin-comp-toggle-track-h-md:   24px;
+  --coin-comp-toggle-track-w-sm:   36px;
+  --coin-comp-toggle-track-h-sm:   20px;
+
+  /* Thumb sizes */
+  --coin-comp-toggle-thumb-md:     20px;
+  --coin-comp-toggle-thumb-sm:     16px;
+
+  /* Thumb sizes (inner rendering — 2px smaller due to padding) */
+  --coin-comp-toggle-thumb-inner-md: 16px;
+  --coin-comp-toggle-thumb-inner-sm: 12px;
+
+  /* ── Component: Segmented Toggle ── */
+  --coin-comp-segmented-container:    #202125;
+  --coin-comp-segmented-selected:     #C0180C;
+  --coin-comp-segmented-inactive:     transparent;
+  --coin-comp-segmented-text-on:      #FFFFFF;
+  --coin-comp-segmented-text-off:     #BDBDBD;
+
+  --coin-comp-segmented-height:       56px;
+  --coin-comp-segmented-height-sm:    40px;
+  --coin-comp-segmented-padding:      4px;
+
+  /* ── Spacing Scale ── */
+  --coin-space-0:    0px;
+  --coin-space-1:    2px;
+  --coin-space-2:    4px;
+  --coin-space-3:    8px;
+  --coin-space-4:    12px;
+  --coin-space-5:    16px;
+  --coin-space-6:    20px;
+  --coin-space-7:    24px;
+  --coin-space-8:    28px;
+  --coin-space-9:    32px;
+  --coin-space-10:   40px;
+  --coin-space-11:   48px;
+  --coin-space-12:   56px;
+  --coin-space-13:   64px;
+  --coin-space-14:   80px;
+  --coin-space-15:   96px;
+  --coin-space-16:   120px;
+
+  /* ── Border Radius ── */
+  --coin-radius-none:  0px;
+  --coin-radius-sm:    2px;
+  --coin-radius-md:    4px;
+  --coin-radius-lg:    8px;
+  --coin-radius-xl:    12px;
+  --coin-radius-2xl:   16px;
+  --coin-radius-full:  9999px;
+
+  /* ── Border Width ── */
+  --coin-border-thin:    1px;
+  --coin-border-medium:  2px;
+  --coin-border-thick:   4px;
+
+  /* ── Elevation / Shadow ── */
+  --coin-shadow-0:  none;
+  --coin-shadow-1:  0px 1px 2px rgba(0,0,0,0.24);
+  --coin-shadow-2:  0px 4px 8px rgba(0,0,0,0.32), 0px 1px 2px rgba(0,0,0,0.24);
+  --coin-shadow-3:  0px 8px 16px rgba(0,0,0,0.40), 0px 2px 4px rgba(0,0,0,0.24);
+  --coin-shadow-4:  0px 16px 32px rgba(0,0,0,0.48), 0px 4px 8px rgba(0,0,0,0.24);
+
+  /* ── Typography ── */
+  --coin-font-sans:    'Inter', 'Helvetica Neue', Arial, sans-serif;
+  --coin-font-mono:    'JetBrains Mono', 'Fira Code', monospace;
+  --coin-font-display: 'Cabinet Grotesk', 'Inter', sans-serif;
+
+  --coin-text-2xs:   10px;
+  --coin-text-xs:    12px;
+  --coin-text-sm:    14px;
+  --coin-text-md:    16px;
+  --coin-text-lg:    18px;
+  --coin-text-xl:    20px;
+  --coin-text-2xl:   24px;
+  --coin-text-3xl:   28px;
+  --coin-text-4xl:   32px;
+  --coin-text-5xl:   40px;
+  --coin-text-6xl:   48px;
+
+  --coin-fw-regular:   400;
+  --coin-fw-medium:    500;
+  --coin-fw-semibold:  600;
+  --coin-fw-bold:      700;
+  --coin-fw-extrabold: 800;
+  --coin-fw-black:     900;
+
+  --coin-leading-tight:   1.1;
+  --coin-leading-snug:    1.25;
+  --coin-leading-normal:  1.5;
+  --coin-leading-relaxed: 1.75;
+
+  --coin-tracking-tight:   -0.03em;
+  --coin-tracking-normal:   0em;
+  --coin-tracking-wide:     0.08em;
+  --coin-tracking-wider:    0.12em;
+  --coin-tracking-widest:   0.2em;
+
+  /* ── Motion ── */
+  --coin-duration-instant:  0ms;
+  --coin-duration-fast:     100ms;
+  --coin-duration-normal:   200ms;
+  --coin-duration-slow:     300ms;
+  --coin-duration-slower:   500ms;
+
+  --coin-ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --coin-ease-enter:    cubic-bezier(0.0, 0, 0.2, 1);
+  --coin-ease-exit:     cubic-bezier(0.4, 0, 1, 1);
+  --coin-ease-bounce:   cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* ── Z-Index ── */
+  --coin-z-base:     0;
+  --coin-z-raised:   10;
+  --coin-z-dropdown: 100;
+  --coin-z-sticky:   200;
+  --coin-z-overlay:  300;
+  --coin-z-modal:    400;
+  --coin-z-toast:    500;
+  --coin-z-tooltip:  600;
+}

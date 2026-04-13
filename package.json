@@ -1,0 +1,32 @@
+{
+  "name": "coin-ds",
+  "version": "1.0.0",
+  "description": "CoinPoker Design System — tokens, components, foundations, and guidelines",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/indiancorners/Coin-DS.git"
+  },
+  "keywords": [
+    "design-system",
+    "coinpoker",
+    "tokens",
+    "components",
+    "ui"
+  ],
+  "author": "CoinPoker Design Team",
+  "license": "UNLICENSED",
+  "main": "tokens/index.css",
+  "files": [
+    "tokens/",
+    "foundations/",
+    "components/",
+    "patterns/",
+    "guidelines/",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "validate-tokens": "node scripts/validate-tokens.js"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "$meta": {
+    "component": "Toggle",
+    "figmaNodeId": "1428:78",
+    "tokenPath": "comp/toggle/*",
+    "version": "1.0.0",
+    "status": "published"
+  },
+
+  "variants": {
+    "size=Medium, state=Off":  { "figmaSymbol": "1428:70", "width": 44, "height": 24 },
+    "size=Medium, state=On":   { "figmaSymbol": "1428:72", "width": 44, "height": 24 },
+    "size=Small, state=Off":   { "figmaSymbol": "1428:74", "width": 36, "height": 20 },
+    "size=Small, state=On":    { "figmaSymbol": "1428:76", "width": 36, "height": 20 }
+  },
+
+  "tokens": {
+    "track-off":  { "value": "rgba(255,255,255,0.24)", "cssVar": "--coin-comp-toggle-track-off" },
+    "track-on":   { "value": "#C0180C",                "cssVar": "--coin-comp-toggle-track-on" },
+    "thumb":      { "value": "#FFFBFC",                "cssVar": "--coin-comp-toggle-thumb" }
+  },
+
+  "geometry": {
+    "medium": {
+      "track":  { "width": 44, "height": 24, "radius": 9999, "padding": 2 },
+      "thumb":  { "size": 20, "innerSize": 16, "radius": 9999 }
+    },
+    "small": {
+      "track":  { "width": 36, "height": 20, "radius": 9999, "padding": 2 },
+      "thumb":  { "size": 16, "innerSize": 12, "radius": 9999 }
+    }
+  }
+}

@@ -1,0 +1,166 @@
+{
+  "$schema": "https://coin-ds.coinpoker.com/tokens/schema/v1",
+  "$meta": {
+    "source": "CP_Desktop-System — Figma file ImB0aJrCZQcdXp38hSf75Y",
+    "extracted": "2026-04-10",
+    "version": "1.0.0"
+  },
+
+  "fontFamily": {
+    "sans":  { "$value": "'Inter', 'Helvetica Neue', Arial, sans-serif", "$type": "fontFamily", "$description": "Primary UI typeface" },
+    "mono":  { "$value": "'JetBrains Mono', 'Fira Code', monospace", "$type": "fontFamily", "$description": "Code, token display, monospaced content" },
+    "display": { "$value": "'Cabinet Grotesk', 'Inter', sans-serif", "$type": "fontFamily", "$description": "Large headings and hero text" }
+  },
+
+  "fontSize": {
+    "2xs":  { "$value": "10px", "$type": "dimension" },
+    "xs":   { "$value": "12px", "$type": "dimension" },
+    "sm":   { "$value": "14px", "$type": "dimension" },
+    "md":   { "$value": "16px", "$type": "dimension" },
+    "lg":   { "$value": "18px", "$type": "dimension" },
+    "xl":   { "$value": "20px", "$type": "dimension" },
+    "2xl":  { "$value": "24px", "$type": "dimension" },
+    "3xl":  { "$value": "28px", "$type": "dimension" },
+    "4xl":  { "$value": "32px", "$type": "dimension" },
+    "5xl":  { "$value": "40px", "$type": "dimension" },
+    "6xl":  { "$value": "48px", "$type": "dimension" }
+  },
+
+  "fontWeight": {
+    "regular":    { "$value": 400, "$type": "fontWeight" },
+    "medium":     { "$value": 500, "$type": "fontWeight" },
+    "semibold":   { "$value": 600, "$type": "fontWeight" },
+    "bold":       { "$value": 700, "$type": "fontWeight" },
+    "extrabold":  { "$value": 800, "$type": "fontWeight" },
+    "black":      { "$value": 900, "$type": "fontWeight" }
+  },
+
+  "lineHeight": {
+    "tight":   { "$value": 1.1,  "$type": "number" },
+    "snug":    { "$value": 1.25, "$type": "number" },
+    "normal":  { "$value": 1.5,  "$type": "number" },
+    "relaxed": { "$value": 1.75, "$type": "number" },
+    "loose":   { "$value": 2.0,  "$type": "number" }
+  },
+
+  "letterSpacing": {
+    "tight":   { "$value": "-0.03em", "$type": "dimension" },
+    "normal":  { "$value": "0em",     "$type": "dimension" },
+    "wide":    { "$value": "0.08em",  "$type": "dimension" },
+    "wider":   { "$value": "0.12em",  "$type": "dimension" },
+    "widest":  { "$value": "0.2em",   "$type": "dimension" }
+  },
+
+  "textStyles": {
+    "heading-1": {
+      "$value": {
+        "fontFamily": "{fontFamily.display}",
+        "fontSize": "{fontSize.5xl}",
+        "fontWeight": "{fontWeight.black}",
+        "lineHeight": "{lineHeight.tight}",
+        "letterSpacing": "{letterSpacing.tight}"
+      },
+      "$type": "typography",
+      "$description": "Page-level hero headings"
+    },
+    "heading-2": {
+      "$value": {
+        "fontFamily": "{fontFamily.display}",
+        "fontSize": "{fontSize.4xl}",
+        "fontWeight": "{fontWeight.extrabold}",
+        "lineHeight": "{lineHeight.snug}",
+        "letterSpacing": "{letterSpacing.tight}"
+      },
+      "$type": "typography"
+    },
+    "heading-3": {
+      "$value": {
+        "fontFamily": "{fontFamily.sans}",
+        "fontSize": "{fontSize.2xl}",
+        "fontWeight": "{fontWeight.bold}",
+        "lineHeight": "{lineHeight.snug}",
+        "letterSpacing": "{letterSpacing.normal}"
+      },
+      "$type": "typography"
+    },
+    "heading-4": {
+      "$value": {
+        "fontFamily": "{fontFamily.sans}",
+        "fontSize": "{fontSize.xl}",
+        "fontWeight": "{fontWeight.bold}",
+        "lineHeight": "{lineHeight.snug}",
+        "letterSpacing": "{letterSpacing.normal}"
+      },
+      "$type": "typography",
+      "$description": "Component section headings — used in DS documentation at fontSize 20–22px"
+    },
+    "body-lg": {
+      "$value": {
+        "fontFamily": "{fontFamily.sans}",
+        "fontSize": "{fontSize.md}",
+        "fontWeight": "{fontWeight.regular}",
+        "lineHeight": "{lineHeight.normal}"
+      },
+      "$type": "typography"
+    },
+    "body-md": {
+      "$value": {
+        "fontFamily": "{fontFamily.sans}",
+        "fontSize": "{fontSize.sm}",
+        "fontWeight": "{fontWeight.regular}",
+        "lineHeight": "{lineHeight.normal}"
+      },
+      "$type": "typography"
+    },
+    "body-sm": {
+      "$value": {
+        "fontFamily": "{fontFamily.sans}",
+        "fontSize": "{fontSize.xs}",
+        "fontWeight": "{fontWeight.regular}",
+        "lineHeight": "{lineHeight.normal}"
+      },
+      "$type": "typography"
+    },
+    "label-md": {
+      "$value": {
+        "fontFamily": "{fontFamily.sans}",
+        "fontSize": "{fontSize.sm}",
+        "fontWeight": "{fontWeight.medium}",
+        "lineHeight": "{lineHeight.snug}",
+        "letterSpacing": "{letterSpacing.wide}"
+      },
+      "$type": "typography",
+      "$description": "Button labels, navigation labels, table headers"
+    },
+    "label-sm": {
+      "$value": {
+        "fontFamily": "{fontFamily.sans}",
+        "fontSize": "{fontSize.xs}",
+        "fontWeight": "{fontWeight.medium}",
+        "lineHeight": "{lineHeight.snug}",
+        "letterSpacing": "{letterSpacing.wide}"
+      },
+      "$type": "typography"
+    },
+    "caption": {
+      "$value": {
+        "fontFamily": "{fontFamily.sans}",
+        "fontSize": "{fontSize.2xs}",
+        "fontWeight": "{fontWeight.regular}",
+        "lineHeight": "{lineHeight.normal}",
+        "letterSpacing": "{letterSpacing.wider}"
+      },
+      "$type": "typography",
+      "$description": "Token labels, badge labels, small annotations"
+    },
+    "code": {
+      "$value": {
+        "fontFamily": "{fontFamily.mono}",
+        "fontSize": "{fontSize.xs}",
+        "fontWeight": "{fontWeight.regular}",
+        "lineHeight": "{lineHeight.relaxed}"
+      },
+      "$type": "typography"
+    }
+  }
+}

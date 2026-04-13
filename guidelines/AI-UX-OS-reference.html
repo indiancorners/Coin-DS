@@ -1,0 +1,1774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AI-Powered UX Operating System — Coin Poker</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cabinet+Grotesk:wght@400;500;700;800;900&family=Fira+Code:wght@300;400;500&display=swap');
+
+  :root {
+    --bg: #06080f;
+    --surface: #0d1120;
+    --surface-2: #131828;
+    --border: #1e2540;
+    --accent: #4f8eff;
+    --accent-2: #7c5cfc;
+    --accent-glow: rgba(79,142,255,0.12);
+    --gold: #f0c050;
+    --text: #dde4f5;
+    --muted: #5a6585;
+    --green: #2ecc8e;
+    --red: #ff5252;
+    --orange: #ff9f43;
+    --teal: #00c9b1;
+    --pink: #f06292;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Fira Code', monospace;
+    font-size: 12.5px;
+    line-height: 1.75;
+    min-height: 100vh;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(79,142,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(79,142,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .page {
+    position: relative;
+    z-index: 1;
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 64px 32px 120px;
+  }
+
+  /* ── Header ── */
+  .header {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 48px;
+    margin-bottom: 72px;
+  }
+
+  .org-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    background: var(--accent-glow);
+    border: 1px solid rgba(79,142,255,0.25);
+    border-radius: 2px;
+    margin-bottom: 24px;
+  }
+
+  .org-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+  .org-name {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .title {
+    font-family: 'Cabinet Grotesk', sans-serif;
+    font-size: clamp(32px, 5.5vw, 60px);
+    font-weight: 900;
+    line-height: 1.0;
+    letter-spacing: -0.03em;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+
+  .title .highlight {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .title .gold-hl {
+    background: linear-gradient(135deg, var(--gold), var(--orange));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .subtitle {
+    margin-top: 16px;
+    color: var(--muted);
+    font-size: 12px;
+    max-width: 660px;
+    line-height: 1.8;
+  }
+
+  .meta-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 28px;
+    flex-wrap: wrap;
+  }
+
+  .tag {
+    font-size: 10px;
+    padding: 4px 10px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .tag.live { border-color: var(--accent); color: var(--accent); }
+  .tag.gold { border-color: var(--gold); color: var(--gold); }
+  .tag.green { border-color: var(--green); color: var(--green); }
+
+  /* ── Section ── */
+  .section { margin-bottom: 72px; }
+
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .section-num { font-size: 10px; color: var(--accent); letter-spacing: 0.2em; text-transform: uppercase; }
+  .section-title { font-family: 'Cabinet Grotesk', sans-serif; font-size: 17px; font-weight: 800; color: var(--text); }
+  .section-line { flex: 1; height: 1px; background: var(--border); }
+
+  /* ── Note ── */
+  .note {
+    background: var(--accent-glow);
+    border: 1px solid rgba(79,142,255,0.18);
+    border-radius: 3px;
+    padding: 14px 20px;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 12px;
+    line-height: 1.7;
+  }
+  .note strong { color: var(--accent); font-weight: 500; }
+  .note.gold-note { background: rgba(240,192,80,0.06); border-color: rgba(240,192,80,0.2); }
+  .note.gold-note strong { color: var(--gold); }
+  .note.warn { background: rgba(255,82,82,0.06); border-color: rgba(255,82,82,0.2); }
+  .note.warn strong { color: var(--red); }
+  .note.green-note { background: rgba(46,204,142,0.06); border-color: rgba(46,204,142,0.2); }
+  .note.green-note strong { color: var(--green); }
+
+  /* ── Principle Block ── */
+  .principle-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+  }
+  .principle-block::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--gold));
+  }
+  .principle-inner { padding: 28px 28px 24px; }
+  .principle-label { font-size: 10px; color: var(--accent); letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 12px; }
+  .principle-text {
+    font-family: 'Cabinet Grotesk', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.6;
+    max-width: 760px;
+  }
+  .principle-text em {
+    font-style: normal;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .principle-text .gold-em {
+    background: linear-gradient(135deg, var(--gold), var(--orange));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* ── Pipeline Flow ── */
+  .pipeline {
+    display: flex;
+    align-items: stretch;
+    gap: 2px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+
+  .pipe-node {
+    flex: 1;
+    min-width: 100px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .pipe-node.active { border-color: rgba(79,142,255,0.4); }
+  .pipe-node.active .pipe-num { background: rgba(79,142,255,0.15); }
+
+  .pipe-num {
+    padding: 7px 12px 5px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+    font-size: 9px;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+  }
+
+  .pipe-title {
+    padding: 9px 12px 3px;
+    font-family: 'Cabinet Grotesk', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .pipe-desc {
+    padding: 0 12px 13px;
+    font-size: 10px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .pipe-arrow {
+    display: flex;
+    align-items: center;
+    color: var(--accent);
+    font-size: 12px;
+    padding: 0 2px;
+    opacity: 0.3;
+  }
+
+  /* ── Req Type Grid ── */
+  .req-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2px;
+    margin-bottom: 2px;
+  }
+
+  .req-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .req-header {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+
+  .req-type {
+    font-family: 'Cabinet Grotesk', sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .req-type.prd { color: var(--accent); }
+  .req-type.sys { color: var(--teal); }
+  .req-type.exp { color: var(--gold); }
+  .req-type.fix { color: var(--orange); }
+
+  .req-body { padding: 13px 14px; }
+  .req-eg { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 8px; }
+  .req-items { list-style: none; display: flex; flex-direction: column; gap: 5px; }
+  .req-items li { font-size: 10px; color: var(--muted); padding-left: 12px; position: relative; line-height: 1.5; }
+  .req-items li::before { content: '·'; position: absolute; left: 0; color: var(--accent); font-size: 16px; line-height: 1.2; }
+
+  /* ── Break-down Step Blocks ── */
+  .step-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 2px;
+  }
+
+  .step-header {
+    display: grid;
+    grid-template-columns: 52px 1fr;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .step-num-box {
+    background: var(--surface-2);
+    border-right: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Cabinet Grotesk', sans-serif;
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--accent);
+    padding: 16px 0;
+  }
+
+  .step-title-box {
+    padding: 14px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+  }
+
+  .step-title { font-family: 'Cabinet Grotesk', sans-serif; font-size: 14px; font-weight: 800; color: var(--text); }
+  .step-subtitle { font-size: 10px; color: var(--muted); }
+
+  .step-body {
+    padding: 18px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .step-body li {
+    list-style: none;
+    font-size: 11px;
+    color: var(--muted);
+    padding-left: 16px;
+    position: relative;
+    line-height: 1.6;
+  }
+
+  .step-body li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    opacity: 0.45;
+  }
+
+  .step-body li strong { color: var(--text); font-weight: 500; }
+
+  /* ── AI Prompt Block ── */
+  .ai-prompt-block {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 2px;
+    margin-bottom: 2px;
+  }
+
+  .ai-prompt-header {
+    padding: 10px 18px;
+    border-bottom: 1px solid var(--border);
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .ai-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+
+  .ai-prompt-flow {
+    padding: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .pt {
+    padding: 5px 12px;
+    border-radius: 2px;
+    font-size: 11px;
+    font-family: 'Fira Code', monospace;
+  }
+
+  .pt.t1 { background: rgba(79,142,255,0.12); color: var(--accent); border: 1px solid rgba(79,142,255,0.2); }
+  .pt.t2 { background: rgba(124,92,252,0.12); color: #a78bfa; border: 1px solid rgba(124,92,252,0.2); }
+  .pt.t3 { background: rgba(240,192,80,0.1); color: var(--gold); border: 1px solid rgba(240,192,80,0.2); }
+  .pt.t4 { background: rgba(46,204,142,0.1); color: var(--green); border: 1px solid rgba(46,204,142,0.2); }
+  .pt.t5 { background: rgba(0,201,177,0.1); color: var(--teal); border: 1px solid rgba(0,201,177,0.2); }
+  .pt.t6 { background: rgba(255,82,82,0.1); color: var(--red); border: 1px solid rgba(255,82,82,0.2); }
+
+  .pt-arrow { color: var(--muted); font-size: 11px; }
+
+  .ai-legend {
+    padding: 12px 18px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 10px; color: var(--muted); }
+  .legend-dot { width: 8px; height: 8px; border-radius: 1px; }
+
+  /* ── Octalysis Grid ── */
+  .octa-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2px;
+  }
+
+  .octa-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .octa-num-bar {
+    padding: 8px 14px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .octa-cd {
+    font-family: 'Cabinet Grotesk', sans-serif;
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+  }
+
+  .octa-drive-label {
+    font-size: 9px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .octa-body { padding: 13px 14px; }
+
+  .octa-name {
+    font-family: 'Cabinet Grotesk', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+
+  .octa-q {
+    font-size: 10px;
+    color: var(--muted);
+    line-height: 1.55;
+    margin-bottom: 6px;
+    padding-left: 10px;
+    position: relative;
+  }
+
+  .octa-q::before { content: '?'; position: absolute; left: 0; color: var(--accent); opacity: 0.5; font-size: 9px; top: 1px; }
+
+  .octa-ux {
+    font-size: 10px;
+    color: var(--green);
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    line-height: 1.5;
+  }
+
+  /* ── Roles Table ── */
+  .roles-table { width: 100%; border-collapse: collapse; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
+
+  .roles-table th {
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+    text-align: left;
+    font-size: 9px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    font-weight: 500;
+  }
+
+  .roles-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--muted);
+    background: var(--surface);
+    vertical-align: top;
+  }
+
+  .roles-table tr:last-child td { border-bottom: none; }
+
+  .role-name {
+    font-family: 'Cabinet Grotesk', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 3px;
+  }
+
+  .owns-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 2px;
+    font-size: 10px;
+    font-weight: 500;
+    background: var(--accent-glow);
+    border: 1px solid rgba(79,142,255,0.2);
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  /* ── Checklist ── */
+  .checklist-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .checklist-header {
+    padding: 11px 18px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+  }
+
+  .checklist-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .checklist-row:last-child { border-bottom: none; }
+
+  .check-box {
+    width: 16px; height: 16px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .check-question { font-size: 11px; color: var(--muted); flex: 1; line-height: 1.5; }
+  .check-signal { font-size: 10px; color: var(--muted); opacity: 0.6; flex-shrink: 0; text-align: right; max-width: 220px; line-height: 1.4; }
+
+  /* ── Workshop Block ── */
+  .workshop-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+  }
+
+  .workshop-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .ws-header {
+    padding: 11px 16px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .ws-icon { font-size: 14px; }
+
+  .ws-title {
+    font-family: 'Cabinet Grotesk', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .ws-body { padding: 14px 16px; list-style: none; display: flex; flex-direction: column; gap: 7px; }
+  .ws-body li { font-size: 11px; color: var(--muted); padding-left: 14px; position: relative; line-height: 1.5; }
+  .ws-body li::before { content: '→'; position: absolute; left: 0; color: var(--accent); opacity: 0.4; font-size: 10px; line-height: 1.8; }
+
+  /* ── Moodboard Strip ── */
+  .moodboard-strip {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 2px;
+  }
+
+  .mb-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .mb-icon { font-size: 18px; margin-bottom: 4px; }
+  .mb-title { font-family: 'Cabinet Grotesk', sans-serif; font-size: 11px; font-weight: 700; color: var(--text); }
+  .mb-desc { font-size: 10px; color: var(--muted); line-height: 1.5; }
+
+  /* ── Iteration Loop ── */
+  .iter-loop {
+    display: flex;
+    align-items: stretch;
+    gap: 2px;
+    flex-wrap: wrap;
+  }
+
+  .iter-node {
+    flex: 1;
+    min-width: 90px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 16px 12px;
+    text-align: center;
+  }
+
+  .iter-node.highlight { border-color: rgba(79,142,255,0.4); background: rgba(79,142,255,0.06); }
+
+  .iter-num { font-size: 9px; color: var(--accent); letter-spacing: 0.1em; margin-bottom: 5px; }
+  .iter-title { font-family: 'Cabinet Grotesk', sans-serif; font-weight: 700; font-size: 11px; color: var(--text); margin-bottom: 5px; }
+  .iter-desc { font-size: 10px; color: var(--muted); }
+
+  .iter-arrow { display: flex; align-items: center; color: var(--accent); font-size: 12px; padding: 0 2px; opacity: 0.3; }
+
+  /* ── Do / Don't ── */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+
+  .col-block { background: var(--surface); border: 1px solid var(--border); border-radius: 3px; overflow: hidden; }
+
+  .col-header { padding: 11px 16px; border-bottom: 1px solid var(--border); font-family: 'Cabinet Grotesk', sans-serif; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; }
+  .col-header.do { color: var(--green); background: rgba(46,204,142,0.06); }
+  .col-header.dont { color: var(--red); background: rgba(255,82,82,0.06); }
+
+  .col-list { padding: 16px; list-style: none; display: flex; flex-direction: column; gap: 9px; }
+  .col-list li { font-size: 11px; color: var(--muted); padding-left: 16px; position: relative; line-height: 1.5; }
+  .col-list.do-list li::before { content: '✓'; position: absolute; left: 0; color: var(--green); font-size: 10px; line-height: 1.8; }
+  .col-list.dont-list li::before { content: '✕'; position: absolute; left: 0; color: var(--red); font-size: 10px; line-height: 1.8; }
+
+  /* ── Escalation Table ── */
+  .escalation-table { width: 100%; border-collapse: collapse; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
+  .escalation-table th { background: var(--surface-2); border-bottom: 1px solid var(--border); padding: 10px 14px; text-align: left; font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.14em; font-weight: 500; }
+  .escalation-table td { padding: 12px 14px; border-bottom: 1px solid var(--border); font-size: 11px; color: var(--muted); background: var(--surface); }
+  .escalation-table tr:last-child td { border-bottom: none; }
+
+  .level-badge { display: inline-block; padding: 2px 8px; border-radius: 2px; font-size: 10px; font-weight: 500; }
+  .level-badge.ai { background: rgba(79,142,255,0.12); color: var(--accent); }
+  .level-badge.team { background: rgba(240,192,80,0.12); color: var(--gold); }
+  .level-badge.lead { background: rgba(46,204,142,0.12); color: var(--green); }
+
+  /* ── Bottom Line ── */
+  .bottom-line {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .bottom-line::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--gold), var(--accent), var(--accent-2));
+  }
+
+  .bottom-line-inner { padding: 28px 28px 24px; }
+  .bottom-line-label { font-size: 10px; color: var(--gold); letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 14px; }
+
+  .bottom-line-items { display: flex; flex-direction: column; gap: 10px; list-style: none; }
+  .bottom-line-items li { display: flex; align-items: baseline; gap: 12px; font-size: 12px; color: var(--text); line-height: 1.5; }
+  .bottom-line-items li::before { content: '—'; color: var(--gold); flex-shrink: 0; font-size: 14px; }
+
+  /* ── Workflow Steps ── */
+  .workflow-steps { display: flex; flex-direction: column; gap: 2px; }
+
+  .workflow-step {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .wf-num {
+    background: var(--surface-2);
+    border-right: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Cabinet Grotesk', sans-serif;
+    font-size: 16px;
+    font-weight: 900;
+    color: var(--accent);
+  }
+
+  .wf-content { padding: 13px 18px; }
+  .wf-title { font-family: 'Cabinet Grotesk', sans-serif; font-size: 12px; font-weight: 700; color: var(--text); margin-bottom: 3px; }
+  .wf-detail { font-size: 11px; color: var(--muted); line-height: 1.5; }
+
+  /* ── Three col ── */
+  .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 2px; }
+
+  .info-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .info-card-header {
+    padding: 11px 16px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+    font-family: 'Cabinet Grotesk', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .info-card-body { padding: 14px 16px; list-style: none; display: flex; flex-direction: column; gap: 7px; }
+  .info-card-body li { font-size: 11px; color: var(--muted); padding-left: 14px; position: relative; line-height: 1.5; }
+  .info-card-body li::before { content: '·'; position: absolute; left: 0; color: var(--gold); font-size: 18px; line-height: 1.1; }
+
+  @media (max-width: 640px) {
+    .req-grid, .octa-grid, .moodboard-strip { grid-template-columns: 1fr 1fr; }
+    .three-col, .workshop-grid { grid-template-columns: 1fr; }
+    .two-col { grid-template-columns: 1fr; }
+    .page { padding: 32px 16px 80px; }
+    .pipe-arrow, .iter-arrow { display: none; }
+    .check-signal { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="org-badge">
+      <div class="org-dot"></div>
+      <span class="org-name">Coin Poker · Design Team · Internal</span>
+    </div>
+    <h1 class="title">AI-Powered<br><span class="highlight">UX Operating</span><br><span class="gold-hl">System</span></h1>
+    <p class="subtitle">How we intake raw product requirements, apply AI at every thinking layer, run workshops, execute moodboards, and iterate — while applying the Octalysis gamification model as a critical problem-solving lens across every UX decision.</p>
+    <div class="meta-row">
+      <span class="tag live">v1.0 · Active</span>
+      <span class="tag gold">AI-Assisted UX</span>
+      <span class="tag green">Octalysis Embedded</span>
+      <span class="tag">PRD → Flow → Build</span>
+      <span class="tag">Internal Use Only</span>
+    </div>
+  </div>
+
+  <!-- 00 Core Principle -->
+  <div class="section">
+    <div class="section-label">
+      <span class="section-num">00</span>
+      <span class="section-title">Core Principle</span>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="principle-block">
+      <div class="principle-inner">
+        <div class="principle-label">The fundamental rule</div>
+        <div class="principle-text">
+          AI is not a shortcut — it's a <em>thinking accelerator</em>. We use it to decompose requirements faster, map user flows with higher fidelity, and apply <span class="gold-em">Octalysis-driven motivation analysis</span> at every design decision layer — from raw PRD input to shipped screen. The human judgment call stays with the designer. Always.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 01 Intake Types -->
+  <div class="section">
+    <div class="section-label">
+      <span class="section-num">01</span>
+      <span class="section-title">Requirement Intake — Four Entry Types</span>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="req-grid">
+      <div class="req-card">
+        <div class="req-header">
+          <div class="req-type prd">PRD / Feature</div>
+        </div>
+        <div class="req-body">
+          <div class="req-eg">Example inputs</div>
+          <ul class="req-items">
+            <li>Product requirement doc from PM</li>
+            <li>New feature brief with user stories</li>
+            <li>OKR-linked feature requests</li>
+            <li>Monetization or retention-tied specs</li>
+          </ul>
+        </div>
+      </div>
+      <div class="req-card">
+        <div class="req-header">
+          <div class="req-type sys">System-Level</div>
+        </div>
+        <div class="req-body">
+          <div class="req-eg">Example inputs</div>
+          <ul class="req-items">
+            <li>Design system gaps or new components</li>
+            <li>Cross-feature pattern standardization</li>
+            <li>Token or spacing system updates</li>
+            <li>Figma library architecture changes</li>
+          </ul>
+        </div>
+      </div>
+      <div class="req-card">
+        <div class="req-header">
+          <div class="req-type exp">Exploration</div>
+        </div>
+        <div class="req-body">
+          <div class="req-eg">Example inputs</div>
+          <ul class="req-items">
+            <li>Speculative feature direction briefs</li>
+            <li>Blue-sky concept or innovation sprints</li>
+            <li>Competitive audit outputs</li>
+            <li>Horizon roadmap thinking</li>
+          </ul>
+        </div>
+      </div>
+      <div class="req-card">
+        <div class="req-header">
+          <div class="req-type fix">Fix / Audit</div>
+        </div>
+        <div class="req-body">
+          <div class="req-eg">Example inputs</div>
+          <ul class="req-items">
+            <li>UX audit findings to action</li>
+            <li>Bug-surface design corrections</li>
+            <li>Regression from shipped features</li>
+            <li>QA feedback requiring redesign</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="note"><strong>Rule:</strong> Every requirement enters through one of these four gates. No work starts without the intake type confirmed — because each type has different AI prompting strategy, decomposition method, and team ownership path.</div>
+  </div>
+
+  <!-- 02 AI in PRD Parsing -->
+  <div class="section">
+    <div class="section-label">
+      <span class="section-num">02</span>
+      <span class="section-title">How We Use AI to Parse PRDs and Requirements</span>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="step-block">
+      <div class="step-header">
+        <div class="step-num-box">1</div>
+        <div class="step-title-box">
+          <div class="step-title">Feed the Raw PRD into AI — Extract the UX Skeleton</div>
+          <div class="step-subtitle">Don't design from the full doc — design from the extracted structure</div>
+        </div>
+      </div>
+      <ul class="step-body">
+        <li><strong>Input:</strong> Paste full PRD or brief into Claude/AI chat dedicated to this feature.</li>
+        <li>Prompt: <em>"Extract all user-facing touchpoints, decision points, edge cases, and missing UX logic from this PRD."</em></li>
+        <li>Output: A structured list of screens, flows, states, and gaps — ready to map.</li>
+        <li>What AI catches that we miss: ambiguous requirements, unstated empty states, double-handled paths, missing error handling.</li>
+      </ul>
+    </div>
+
+    <div class="step-block">
+      <div class="step-header">
+        <div class="step-num-box">2</div>
+        <div class="step-title-box">
+          <div class="step-title">Map User Questions at Every Intake Type</div>
+          <div class="step-subtitle">Separate user goals from business goals — both need the design</div>
+        </div>
+      </div>
+      <ul class="step-body">
+        <li>Prompt AI: <em>"Given this PRD, what would an early user (0–30 sessions) ask at each step? What would a power user ask?"</em></li>
+        <li>Output: Segmented question map across user cohorts — aligns to Coin Poker's early, mid-tier, and regular user segments.</li>
+        <li>Layer business questions alongside: <em>"How does this feature generate ROI, retention, or discovery?"</em></li>
+        <li>Result: Full question landscape before a single wireframe is drawn.</li>
+      </ul>
+    </div>
+
+    <div class="step-block">
+      <div class="step-header">
+        <div class="step-num-box">3</div>
+        <div class="step-title-box">
+          <div class="step-title">Apply Octalysis Immediately — Before Flows</div>
+          <div class="step-subtitle">Run the motivation diagnostic on the raw requirement</div>
+        </div>
+      </div>
+      <ul class="step-body">
+        <li>Prompt AI: <em>"Run an Octalysis analysis on this feature. Which Core Drives does it activate? Which are missing? Where is motivation likely to drop?"</em></li>
+        <li>Output: Drive activation map — shows which drives are over-leveraged and which are absent.</li>
+        <li>Use this to reframe the design brief before wireframing. Weak drive coverage = weak engagement.</li>
+        <li>Document findings in Notion under the feature's SRTC card — not buried in chat.</li>
+      </ul>
+    </div>
+
+    <!-- AI Prompt Template -->
+    <div class="ai-prompt-block">
+      <div class="ai-prompt-header">
+        <div class="ai-dot"></div>
+        AI Prompt Structure — PRD Parsing Session
+      </div>
+      <div class="ai-prompt-flow">
+        <span class="pt t1">Raw PRD input</span>
+        <span class="pt-arrow">→</span>
+        <span class="pt t2">Extract: screens / states / flows</span>
+        <span class="pt-arrow">→</span>
+        <span class="pt t3">Layer: user questions by segment</span>
+        <span class="pt-arrow">→</span>
+        <span class="pt t4">Apply: Octalysis Drive check</span>
+        <span class="pt-arrow">→</span>
+        <span class="pt t5">Identify: UX gaps and assumptions</span>
+        <span class="pt-arrow">→</span>
+        <span class="pt t6">Output: structured design brief</span>
+      </div>
+      <div class="ai-legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--accent)"></div>Input</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#a78bfa"></div>Structure extraction</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--gold)"></div>Segmentation</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>Gamification lens</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--teal)"></div>Gap analysis</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div>Structured output</div>
+      </div>
+    </div>
+
+    <div class="note gold-note"><strong>One chat per feature brief.</strong> Same rule as illustration SOP. PRD parsing happens in a dedicated chat. Don't mix feature contexts — the model drift will corrupt your gap analysis output.</div>
+  </div>
+
+  <!-- 03 Decomposition Model -->
+  <div class="section">
+    <div class="section-label">
+      <span class="section-num">03</span>
+      <span class="section-title">Requirement Decomposition Model</span>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="three-col" style="margin-bottom:2px;">
+      <div class="info-card">
+        <div class="info-card-header">Layer 1 · Initiative</div>
+        <ul class="info-card-body">
+          <li>What product metric is this tied to?</li>
+          <li>Which user segment does this impact?</li>
+          <li>Which Octalysis drives should activate?</li>
+          <li>Who approves the direction? Design Lead or VP?</li>
+          <li>What does failure cost in user terms?</li>
+        </ul>
+      </div>
+      <div class="info-card">
+        <div class="info-card-header">Layer 2 · UX Brief</div>
+        <ul class="info-card-body">
+          <li>Screens, flows, states, and edge cases defined</li>
+          <li>Pain points mapped from PRD extraction</li>
+          <li>Design principles confirmed for this scope</li>
+          <li>Guardrails: what must not change</li>
+          <li>Key decisions flagged before exploration starts</li>
+        </ul>
+      </div>
+      <div class="info-card">
+        <div class="info-card-header">Layer 3 · Task Breakdown</div>
+        <ul class="info-card-body">
+          <li>Each flow or screen = one task unit</li>
+          <li>Owner assigned per task, not per feature</li>
+          <li>SRTC confirmed before any task starts</li>
+          <li>AI assist assigned per task type</li>
+          <li>Review gate booked before execution</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="note"><strong>Break it small enough to be reviewable in one session.</strong> A task that takes more than one focused work block to complete needs further decomposition. AI is most useful at Layer 1 and 2 — the human takes full ownership at Layer 3.</div>
+  </div>
+
+  <!-- 04 Octalysis in UX -->
+  <div class="section">
+    <div class="section-label">
+      <span class="section-num">04</span>
+      <span class="section-title">Octalysis — Applied to UX Problem Solving</span>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="octa-grid">
+      <div class="octa-card">
+        <div class="octa-num-bar">
+          <span class="octa-cd">CD1</span>
+          <span class="octa-drive-label">Epic Meaning</span>
+        </div>
+        <div class="octa-body">
+          <div class="octa-name">Purpose & Calling</div>
+          <div class="octa-q">Does the user feel they're part of something bigger — a community, a journey, or a status system?</div>
+          <div class="octa-q">Is there a narrative layer (e.g. poker journey, VIP progression) beyond just clicking buttons?</div>
+          <div class="octa-ux">UX lever: onboarding narrative, hero moments, milestone celebrations</div>
+        </div>
+      </div>
+      <div class="octa-card">
+        <div class="octa-num-bar">
+          <span class="octa-cd">CD2</span>
+          <span class="octa-drive-label">Development</span>
+        </div>
+        <div class="octa-body">
+          <div class="octa-name">Accomplishment</div>
+          <div class="octa-q">Is progress clearly visible? Are small wins acknowledged before big ones?</div>
+          <div class="octa-q">Does the UI reward momentum, not just completion?</div>
+          <div class="octa-ux">UX lever: progress bars, XP feedback, level-up states, streak UI</div>
+        </div>
+      </div>
+      <div class="octa-card">
+        <div class="octa-num-bar">
+          <span class="octa-cd">CD3</span>
+          <span class="octa-drive-label">Empowerment</span>
+        </div>
+        <div class="octa-body">
+          <div class="octa-name">Creativity & Feedback</div>
+          <div class="octa-q">Can the user make meaningful choices that change their experience?</div>
+          <div class="octa-q">Does the UI give feedback on decisions in real time?</div>
+          <div class="octa-ux">UX lever: customizable widgets, strategy tools, in-game feedback systems</div>
+        </div>
+      </div>
+      <div class="octa-card">
+        <div class="octa-num-bar">
+          <span class="octa-cd">CD4</span>
+          <span class="octa-drive-label">Ownership</span>
+        </div>
+        <div class="octa-body">
+          <div class="octa-name">Possession</div>
+          <div class="octa-q">What does the user own — chips, badges, history, rank, identity?</div>
+          <div class="octa-q">Is the feeling of loss palpable when they're about to leave something behind?</div>
+          <div class="octa-ux">UX lever: portfolio/history displays, earned badges, profile equity</div>
+        </div>
+      </div>
+      <div class="octa-card">
+        <div class="octa-num-bar">
+          <span class="octa-cd">CD5</span>
+          <span class="octa-drive-label">Social</span>
+        </div>
+        <div class="octa-body">
+          <div class="octa-name">Social Influence</div>
+          <div class="octa-q">Where does peer comparison, social proof, or competition surface?</div>
+          <div class="octa-q">Is there a leaderboard, social feed, or public achievement?</div>
+          <div class="octa-ux">UX lever: leaderboards, friend feeds, public hand histories, table presence</div>
+        </div>
+      </div>
+      <div class="octa-card">
+        <div class="octa-num-bar">
+          <span class="octa-cd">CD6</span>
+          <span class="octa-drive-label">Scarcity</span>
+        </div>
+        <div class="octa-body">
+          <div class="octa-name">Impatience</div>
+          <div class="octa-q">Are there limited-time rewards, exclusive access states, or countdowns?</div>
+          <div class="octa-q">Does the user feel urgency without feeling manipulated?</div>
+          <div class="octa-ux">UX lever: countdown timers, limited-entry tournaments, exclusive badge windows</div>
+        </div>
+      </div>
+      <div class="octa-card">
+        <div class="octa-num-bar">
+          <span class="octa-cd">CD7</span>
+          <span class="octa-drive-label">Unpredictability</span>
+        </div>
+        <div class="octa-body">
+          <div class="octa-name">Curiosity</div>
+          <div class="octa-q">Is there mystery, surprise, or randomized reward in the experience?</div>
+          <div class="octa-q">Does the user wonder what comes next — or does everything feel predetermined?</div>
+          <div class="octa-ux">UX lever: mystery reward chests, randomized promotions, surprise bonus reveals</div>
+        </div>
+      </div>
+      <div class="octa-card">
+        <div class="octa-num-bar">
+          <span class="octa-cd">CD8</span>
+          <span class="octa-drive-label">Loss Aversion</span>
+        </div>
+        <div class="octa-body">
+          <div class="octa-name">Avoidance</div>
+          <div class="octa-q">What does the user stand to lose? Is that visible in the UI?</div>
+          <div class="octa-q">Is loss aversion being used to motivate, not punish?</div>
+          <div class="octa-ux">UX lever: expiring streaks, rank protection warnings, seat reservation UI</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="note gold-note"><strong>Octalysis is not decoration.</strong> Run it on every feature at intake stage (via AI) and again at flow review. If fewer than 3 core drives are active in a feature, the design needs a motivation layer — not more visual polish.</div>
+  </div>
+
+  <!-- 05 AI in Flow Creation -->
+  <div class="section">
+    <div class="section-label">
+      <span class="section-num">05</span>
+      <span class="section-title">How We Create User Flows with AI Assistance</span>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="step-block">
+      <div class="step-header">
+        <div class="step-num-box">1</div>
+        <div class="step-title-box">
+          <div class="step-title">Generate the Skeleton Flow — Then Challenge It</div>
+          <div class="step-subtitle">AI builds first draft. Designer stress-tests it.</div>
+        </div>
+      </div>
+      <ul class="step-body">
+        <li>Prompt AI: <em>"Map a user flow for [feature]. Include entry points, success path, error states, and exit points."</em></li>
+        <li>AI output: Numbered step-by-step flow with branching logic.</li>
+        <li>Designer challenge prompt: <em>"Where does this flow break? What would a confused user do at step 3? What are the three most likely drop-off points?"</em></li>
+        <li>Result: A flow that's been adversarially reviewed before a single Figma frame is drawn.</li>
+      </ul>
+    </div>
+
+    <div class="step-block">
+      <div class="step-header">
+        <div class="step-num-box">2</div>
+        <div class="step-title-box">
+          <div class="step-title">Segment the Flow by User Type</div>
+          <div class="step-subtitle">The same feature feels different to different users</div>
+        </div>
+      </div>
+      <ul class="step-body">
+        <li>Prompt: <em>"Run this flow from the perspective of a new user (0–30 sessions). Then run it as a regular (90–180 sessions). Where do the experiences diverge?"</em></li>
+        <li>Output: Divergence map — shows where new user needs explicit guidance and where power users need speed and shortcuts.</li>
+        <li>Design decision: Which path is the primary design target? Who is the screen optimized for?</li>
+        <li>This prevents designing for the designer (experienced, contextually aware) instead of the actual user.</li>
+      </ul>
+    </div>
+
+    <div class="step-block">
+      <div class="step-header">
+        <div class="step-num-box">3</div>
+        <div class="step-title-box">
+          <div class="step-title">Map Motivation Drop-Points Using Octalysis</div>
+          <div class="step-subtitle">Every flow has a step where engagement breaks — find it before shipping</div>
+        </div>
+      </div>
+      <ul class="step-body">
+        <li>Prompt: <em>"At which step in this flow is the user most likely to feel confused, bored, or unmotivated? Which Octalysis drive is absent at that point?"</em></li>
+        <li>Output: Step-level motivation heatmap — which steps have drive support and which are motivation dead zones.</li>
+        <li>Design action: Inject the appropriate drive into the weak step — micro-feedback, progress indicator, social signal, mystery element, or loss nudge.</li>
+        <li>Document this analysis in the feature's Notion card before moving to wireframes.</li>
+      </ul>
+    </div>
+
+    <!-- Prompt Template -->
+    <div class="ai-prompt-block">
+      <div class="ai-prompt-header">
+        <div class="ai-dot"></div>
+        AI Prompt Structure — User Flow Creation
+      </div>
+      <div class="ai-prompt-flow">
+        <span class="pt t1">Feature scope + user segment</span>
+        <span class="pt-arrow">→</span>
+        <span class="pt t2">Generate: skeleton flow</span>
+        <span class="pt-arrow">→</span>
+        <span class="pt t6">Stress-test: break points + errors</span>
+        <span class="pt-arrow">→</span>
+        <span class="pt t3">Segment: new vs. power user divergence</span>
+        <span class="pt-arrow">→</span>
+        <span class="pt t4">Octalysis: motivation heatmap per step</span>
+        <span class="pt-arrow">→</span>
+        <span class="pt t5">Output: Figma-ready annotated flow</span>
+      </div>
+      <div class="ai-legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--accent)"></div>Scope</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#a78bfa"></div>Flow draft</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div>Adversarial check</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--gold)"></div>Segmentation</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>Motivation map</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--teal)"></div>Handoff-ready output</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 06 Workshop Protocol -->
+  <div class="section">
+    <div class="section-label">
+      <span class="section-num">06</span>
+      <span class="section-title">Workshop Protocol — When and How to Run Them</span>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="note" style="margin-bottom: 12px;"><strong>Trigger rule:</strong> A workshop is required when the requirement has stakeholder ambiguity, cross-team dependency, or competing design principles that can't be resolved async. AI pre-work is mandatory before any workshop — never walk in cold.</div>
+
+    <div class="step-block">
+      <div class="step-header">
+        <div class="step-num-box">↑</div>
+        <div class="step-title-box">
+          <div class="step-title">Pre-Workshop: AI-Assisted Preparation</div>
+          <div class="step-subtitle">Do this before inviting anyone to a room</div>
+        </div>
+      </div>
+      <ul class="step-body">
+        <li>Feed the PRD + stakeholder context to AI. Prompt: <em>"What are the most likely disagreements between a product owner, designer, and engineer on this feature?"</em></li>
+        <li>Output: Pre-mapped tension points — arrive knowing what friction to expect.</li>
+        <li>Generate candidate user questions for each stakeholder type: business, user, technical.</li>
+        <li>Prepare 3 framing prompts to align the room: what are we solving, what are we not solving, and what does success look like?</li>
+      </ul>
+    </div>
+
+    <div class="workshop-grid">
+      <div class="workshop-card">
+        <div class="ws-header">
+          <div class="ws-icon">🎯</div>
+          <div class="ws-title">Problem Alignment Workshop</div>
+        </div>
+        <ul class="ws-body">
+          <li>Run when the problem itself is unclear or contested</li>
+          <li>Exercise: "How Might We" framing with sticky-note clustering</li>
+          <li>AI role: Generate 20 HMW prompts from the PRD beforehand</li>
+          <li>Output: Agreed problem statement, signed off by all stakeholders</li>
+          <li>Document: Notion card with the agreed framing + what was deprioritized</li>
+        </ul>
+      </div>
+      <div class="workshop-card">
+        <div class="ws-header">
+          <div class="ws-icon">🗺️</div>
+          <div class="ws-title">User Journey Mapping</div>
+        </div>
+        <ul class="ws-body">
+          <li>Run when the user flow involves multiple teams or touchpoints</li>
+          <li>Exercise: Walk the current experience step-by-step, flag pain points live</li>
+          <li>AI role: Pre-generate the baseline journey map from PRD before the session</li>
+          <li>Output: Validated journey map with pain-point ownership assigned</li>
+          <li>Document: Figma flow frame annotated with workshop findings</li>
+        </ul>
+      </div>
+      <div class="workshop-card">
+        <div class="ws-header">
+          <div class="ws-icon">⚡</div>
+          <div class="ws-title">Design Sprint Kickoff</div>
+        </div>
+        <ul class="ws-body">
+          <li>Run for new features or significant redesigns on P0 scope</li>
+          <li>Exercise: Crazy 8s, direction voting, principle alignment</li>
+          <li>AI role: Generate reference examples, comparable patterns, and constraint list</li>
+          <li>Output: Voted direction, 1-2 winning concepts to prototype</li>
+          <li>Document: Notion sprint card with voted outputs and next steps</li>
+        </ul>
+      </div>
+      <div class="workshop-card">
+        <div class="ws-header">
+          <div class="ws-icon">🎲</div>
+          <div class="ws-title">Octalysis Ideation Session</div>
+        </div>
+        <ul class="ws-body">
+          <li>Run when engagement or retention metrics are the primary outcome</li>
+          <li>Exercise: Map current drives active → identify missing → ideate mechanics</li>
+          <li>AI role: Pre-run drive analysis, produce ideation prompts per missing CD</li>
+          <li>Output: Mechanics shortlist tied to specific user segments and drive pairs</li>
+          <li>Document: Octalysis map + mechanic-to-screen mapping in Notion</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="step-block" style="margin-top:2px;">
+      <div class="step-header">
+        <div class="step-num-box">↓</div>
+        <div class="step-title-box">
+          <div class="step-title">Post-Workshop: Observation Documentation</div>
+          <div class="step-subtitle">Findings that aren't documented don't exist</div>
+        </div>
+      </div>
+      <ul class="step-body">
+        <li>Immediately after: capture raw observations, disagreements, and pivots — not just decisions.</li>
+        <li>Use AI to clean up and structure observations: <em>"Organize these notes into: agreed decisions, open questions, blocked items, and next actions."</em></li>
+        <li>Log into Notion feature card: agreed framing, deprioritized ideas, and who owns each next step.</li>
+        <li>Any pivot from the original PRD gets flagged to Design Lead before moving forward — no silent scope shifts.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 07 Moodboard -->
+  <div class="section">
+    <div class="section-label">
+      <span class="section-num">07</span>
+      <span class="section-title">Moodboard Exercise — How We Run It</span>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="note" style="margin-bottom: 12px;"><strong>Moodboarding is a strategic tool, not an aesthetic exercise.</strong> We use it to align on visual language, interaction feel, and quality bar before any screen is designed. AI accelerates reference finding — human judgment defines what transfers and what doesn't.</div>
+
+    <div class="moodboard-strip">
+      <div class="mb-card">
+        <div class="mb-icon">🔍</div>
+        <div class="mb-title">Reference Pull</div>
+        <div class="mb-desc">Pinterest + AI-assisted reference prompting. 30–40 images pulled wide before filtering down.</div>
+      </div>
+      <div class="mb-card">
+        <div class="mb-icon">✂️</div>
+        <div class="mb-title">Filter to 8–12</div>
+        <div class="mb-desc">Eliminate references that are aspirational but technically undeliverable. Keep what the team can actually execute.</div>
+      </div>
+      <div class="mb-card">
+        <div class="mb-icon">🏷️</div>
+        <div class="mb-title">Annotate Intent</div>
+        <div class="mb-desc">For each image: what transfers? Color? Motion feel? Density? Spatial logic? Never assume the team sees the same thing.</div>
+      </div>
+      <div class="mb-card">
+        <div class="mb-icon">🎯</div>
+        <div class="mb-title">Align on Direction</div>
+        <div class="mb-desc">Team async vote or quick sync. Design Lead approves the locked direction before any iteration starts.</div>
+      </div>
+      <div class="mb-card">
+        <div class="mb-icon">📁</div>
+        <div class="mb-title">Archive in Figma</div>
+        <div class="mb-desc">Moodboard frame lives in the feature's Figma file. Annotated. Locked. Referenced throughout iteration.</div>
+      </div>
+    </div>
+
+    <div class="ai-prompt-block" style="margin-top: 8px;">
+      <div class="ai-prompt-header">
+        <div class="ai-dot"></div>
+        AI Assist — Moodboard Prompts
+      </div>
+      <div class="ai-prompt-flow">
+        <span class="pt t1">Feature + visual style target</span>
+        <span class="pt-arrow">→</span>
+        <span class="pt t3">Generate: Pinterest search strings</span>
+        <span class="pt-arrow">→</span>
+        <span class="pt t2">Identify: competitor references</span>
+        <span class="pt-arrow">→</span>
+        <span class="pt t4">Annotate: what should transfer from each</span>
+        <span class="pt-arrow">→</span>
+        <span class="pt t5">Align: direction statement locked</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 08 Iteration Model -->
+  <div class="section">
+    <div class="section-label">
+      <span class="section-num">08</span>
+      <span class="section-title">Iteration Model — How We Evolve Designs</span>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="iter-loop">
+      <div class="iter-node">
+        <div class="iter-num">ROUND 1</div>
+        <div class="iter-title">Skeleton</div>
+        <div class="iter-desc">Flow-correct wireframe. No visual treatment. All states mapped.</div>
+      </div>
+      <div class="iter-arrow">→</div>
+      <div class="iter-node highlight">
+        <div class="iter-num">AI REVIEW</div>
+        <div class="iter-title">Gap Check</div>
+        <div class="iter-desc">Prompt AI: "What's missing from this flow? What edge cases aren't handled?"</div>
+      </div>
+      <div class="iter-arrow">→</div>
+      <div class="iter-node">
+        <div class="iter-num">ROUND 2</div>
+        <div class="iter-title">Direction</div>
+        <div class="iter-desc">Visual layer applied. Moodboard direction tested on real screens.</div>
+      </div>
+      <div class="iter-arrow">→</div>
+      <div class="iter-node highlight">
+        <div class="iter-num">OCTALYSIS</div>
+        <div class="iter-title">Drive Check</div>
+        <div class="iter-desc">Are the right drives activating at the right moments in the flow?</div>
+      </div>
+      <div class="iter-arrow">→</div>
+      <div class="iter-node">
+        <div class="iter-num">ROUND 3</div>
+        <div class="iter-title">Polish</div>
+        <div class="iter-desc">Micro-interactions, edge states, component finalization, annotation.</div>
+      </div>
+      <div class="iter-arrow">→</div>
+      <div class="iter-node">
+        <div class="iter-num">REVIEW</div>
+        <div class="iter-title">Sign-off</div>
+        <div class="iter-desc">Design Lead review. Brief-match check. Eng handoff confirmed.</div>
+      </div>
+    </div>
+
+    <div class="note"><strong>One variable per iteration.</strong> Change the visual treatment OR the flow logic — never both in the same round. Mixing changes makes it impossible to isolate what improved and what regressed.</div>
+  </div>
+
+  <!-- 09 Team Roles -->
+  <div class="section">
+    <div class="section-label">
+      <span class="section-num">09</span>
+      <span class="section-title">Team Roles — Who Does What</span>
+      <div class="section-line"></div>
+    </div>
+
+    <table class="roles-table">
+      <thead>
+        <tr>
+          <th>Role</th>
+          <th>AI Usage</th>
+          <th>Owns in This System</th>
+          <th>Output</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>
+            <div class="role-name">Design Lead</div>
+            <div style="font-size:11px;color:var(--muted);">Direction, review, escalation, system integrity</div>
+          </td>
+          <td style="font-size:11px;">Octalysis audit prompting. PRD tension mapping. Workshop framing prep.</td>
+          <td><span class="owns-badge">Problem framing + Direction approval</span></td>
+          <td style="font-size:11px;">Locked brief, approved moodboard direction, SRTC sign-off, iteration gate reviews</td>
+        </tr>
+        <tr>
+          <td>
+            <div class="role-name">Product Designer</div>
+            <div style="font-size:11px;color:var(--muted);">Flow creation, screen design, iteration execution</div>
+          </td>
+          <td style="font-size:11px;">PRD parsing, flow skeleton generation, user question mapping, stress-testing flows.</td>
+          <td><span class="owns-badge">Flow + Screen execution</span></td>
+          <td style="font-size:11px;">Annotated user flows, wireframes, visual iterations, Figma handoff frames</td>
+        </tr>
+        <tr>
+          <td>
+            <div class="role-name">UX Researcher / Analyst</div>
+            <div style="font-size:11px;color:var(--muted);">Workshop facilitation, observation, user segment analysis</div>
+          </td>
+          <td style="font-size:11px;">Workshop observation structuring, segmentation prompting, HMW generation.</td>
+          <td><span class="owns-badge">Workshop + Research output</span></td>
+          <td style="font-size:11px;">Workshop documentation, journey maps, pain-point reports, segmented user question sets</td>
+        </tr>
+        <tr>
+          <td>
+            <div class="role-name">Gamification Lead / Design Lead</div>
+            <div style="font-size:11px;color:var(--muted);">Octalysis application, drive activation planning, mechanic design</div>
+          </td>
+          <td style="font-size:11px;">CD analysis per feature, drive gap identification, mechanic-to-UX mapping prompts.</td>
+          <td><span class="owns-badge">Octalysis layer + Mechanic spec</span></td>
+          <td style="font-size:11px;">Drive activation map per feature, mechanic shortlist, UX lever specifications</td>
+        </tr>
+        <tr>
+          <td>
+            <div class="role-name">Motion Designer</div>
+            <div style="font-size:11px;color:var(--muted);">Interaction feasibility, surprise/delight, CD7 activation</div>
+          </td>
+          <td style="font-size:11px;">Motion concept prompting, surprise moment identification from flow map.</td>
+          <td><span class="owns-badge">Interaction + Motion spec</span></td>
+          <td style="font-size:11px;">Motion requirements per screen, animation states, delight moment specs</td>
+        </tr>
+        <tr>
+          <td>
+            <div class="role-name">Product / Engineering Partner</div>
+            <div style="font-size:11px;color:var(--muted);">Technical constraints, implementation scope, handoff review</div>
+          </td>
+          <td style="font-size:11px;">Constraint generation prompting: "What technical limits affect this flow?"</td>
+          <td><span class="owns-badge">Feasibility + Handoff gate</span></td>
+          <td style="font-size:11px;">Technical constraint list, platform limits, confirmed handoff specs</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 10 Pre-Start Checklist -->
+  <div class="section">
+    <div class="section-label">
+      <span class="section-num">10</span>
+      <span class="section-title">Pre-Start Checklist — Before Any Feature Work Begins</span>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="checklist-block">
+      <div class="checklist-header">Run this before opening Figma or a chat prompt</div>
+      <div>
+        <div class="checklist-row">
+          <div class="check-box"></div>
+          <div class="check-question">Has the requirement been categorized? (PRD / System / Exploration / Fix)</div>
+          <div class="check-signal">No work starts without knowing which intake gate applies.</div>
+        </div>
+        <div class="checklist-row">
+          <div class="check-box"></div>
+          <div class="check-question">Has the PRD been fed to AI for UX skeleton extraction?</div>
+          <div class="check-signal">Screens, states, flows, and gaps identified before wireframing.</div>
+        </div>
+        <div class="checklist-row">
+          <div class="check-box"></div>
+          <div class="check-question">Has an Octalysis drive check been run on the feature?</div>
+          <div class="check-signal">Minimum 3 active drives confirmed. Missing drives addressed in design brief.</div>
+        </div>
+        <div class="checklist-row">
+          <div class="check-box"></div>
+          <div class="check-question">Is SRTC completed with the Design Lead before execution?</div>
+          <div class="check-signal">Scope, Responsibility, Timeline, and Communication all confirmed.</div>
+        </div>
+        <div class="checklist-row">
+          <div class="check-box"></div>
+          <div class="check-question">Is a dedicated AI chat created for this feature brief?</div>
+          <div class="check-signal">One chat per feature. No mixed context. Chat named by feature name.</div>
+        </div>
+        <div class="checklist-row">
+          <div class="check-box"></div>
+          <div class="check-question">Is it clear whether a workshop is required before design starts?</div>
+          <div class="check-signal">Stakeholder ambiguity or competing principles = workshop trigger.</div>
+        </div>
+        <div class="checklist-row">
+          <div class="check-box"></div>
+          <div class="check-question">Is the moodboard direction locked and approved?</div>
+          <div class="check-signal">Design Lead approved. Annotated in Figma. Referenced for all iterations.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 11 Standard Workflow -->
+  <div class="section">
+    <div class="section-label">
+      <span class="section-num">11</span>
+      <span class="section-title">Standard Workflow — End to End</span>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="workflow-steps">
+      <div class="workflow-step">
+        <div class="wf-num">1</div>
+        <div class="wf-content">
+          <div class="wf-title">Intake: Categorize the requirement and open a dedicated AI chat</div>
+          <div class="wf-detail">PRD / System / Exploration / Fix. Chat named by feature. Context loaded before any prompting.</div>
+        </div>
+      </div>
+      <div class="workflow-step">
+        <div class="wf-num">2</div>
+        <div class="wf-content">
+          <div class="wf-title">Parse: Feed PRD to AI — extract skeleton, user questions, and UX gaps</div>
+          <div class="wf-detail">Structured design brief produced. Ambiguities flagged before SRTC.</div>
+        </div>
+      </div>
+      <div class="workflow-step">
+        <div class="wf-num">3</div>
+        <div class="wf-content">
+          <div class="wf-title">Octalysis Check: Run drive activation analysis before wireframing</div>
+          <div class="wf-detail">Identify active and missing drives. Mechanic gaps become design requirements — not afterthoughts.</div>
+        </div>
+      </div>
+      <div class="workflow-step">
+        <div class="wf-num">4</div>
+        <div class="wf-content">
+          <div class="wf-title">SRTC: Confirm scope, responsibility, timeline, and communication with Design Lead</div>
+          <div class="wf-detail">No execution without all four confirmed. Brief locked in Notion.</div>
+        </div>
+      </div>
+      <div class="workflow-step">
+        <div class="wf-num">5</div>
+        <div class="wf-content">
+          <div class="wf-title">Workshop (if triggered): Run with AI pre-prep, document observations immediately after</div>
+          <div class="wf-detail">Output: agreed framing, open questions, assigned next steps. No silent pivots.</div>
+        </div>
+      </div>
+      <div class="workflow-step">
+        <div class="wf-num">6</div>
+        <div class="wf-content">
+          <div class="wf-title">Moodboard: Pull references, annotate intent, align and lock direction</div>
+          <div class="wf-detail">Design Lead approves. Locked Figma frame. No visual iteration before direction is confirmed.</div>
+        </div>
+      </div>
+      <div class="workflow-step">
+        <div class="wf-num">7</div>
+        <div class="wf-content">
+          <div class="wf-title">Flow: AI-generated skeleton → adversarial stress-test → segment divergence map → Octalysis heatmap</div>
+          <div class="wf-detail">Figma-annotated flow ready before first wireframe screen.</div>
+        </div>
+      </div>
+      <div class="workflow-step">
+        <div class="wf-num">8</div>
+        <div class="wf-content">
+          <div class="wf-title">Iterate: Skeleton → Direction → Polish. One variable per round.</div>
+          <div class="wf-detail">AI gap check at round 1. Octalysis drive check at round 2. Design Lead review at round 3.</div>
+        </div>
+      </div>
+      <div class="workflow-step">
+        <div class="wf-num">9</div>
+        <div class="wf-content">
+          <div class="wf-title">Review: Design Lead sign-off against brief — not just visual quality</div>
+          <div class="wf-detail">Does it solve the right problem? Are the drives activating? Is it handoff-ready?</div>
+        </div>
+      </div>
+      <div class="workflow-step">
+        <div class="wf-num">10</div>
+        <div class="wf-content">
+          <div class="wf-title">Archive: Log winning prompts, drive map, and iteration decisions for the next designer</div>
+          <div class="wf-detail">Notion feature card + Figma frame. Knowledge outlives the individual who ran the work.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 12 AI Tool Discipline -->
+  <div class="section">
+    <div class="section-label">
+      <span class="section-num">12</span>
+      <span class="section-title">AI Tool Discipline — How We Use It Right</span>
+      <div class="section-line"></div>
+    </div>
+
+    <table class="escalation-table">
+      <thead>
+        <tr>
+          <th>Task</th>
+          <th>Who Runs AI</th>
+          <th>Type</th>
+          <th>Output Expected</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>PRD parsing and UX skeleton extraction</td>
+          <td>Product Designer</td>
+          <td><span class="level-badge ai">AI-first</span></td>
+          <td>Structured list of screens, states, gaps, and assumptions</td>
+        </tr>
+        <tr>
+          <td>Octalysis drive analysis</td>
+          <td>Design Lead / Gamification Lead</td>
+          <td><span class="level-badge ai">AI-first</span></td>
+          <td>Drive activation map, weak drive identification, mechanic shortlist</td>
+        </tr>
+        <tr>
+          <td>User flow skeleton generation</td>
+          <td>Product Designer</td>
+          <td><span class="level-badge ai">AI-first</span></td>
+          <td>Step-by-step flow with branch logic and error states</td>
+        </tr>
+        <tr>
+          <td>Flow adversarial stress-test</td>
+          <td>Product Designer</td>
+          <td><span class="level-badge ai">AI-first</span></td>
+          <td>Break points, drop-off risks, missing states</td>
+        </tr>
+        <tr>
+          <td>Workshop tension mapping and HMW generation</td>
+          <td>Design Lead / UX Researcher</td>
+          <td><span class="level-badge ai">AI-first</span></td>
+          <td>Stakeholder disagreement map, 15–20 HMW prompts</td>
+        </tr>
+        <tr>
+          <td>Moodboard reference search strings</td>
+          <td>Product Designer</td>
+          <td><span class="level-badge ai">AI-assisted</span></td>
+          <td>Pinterest search terms, competitor reference categories</td>
+        </tr>
+        <tr>
+          <td>Moodboard direction decision</td>
+          <td>Design Lead</td>
+          <td><span class="level-badge lead">Human only</span></td>
+          <td>Approved visual direction with annotation</td>
+        </tr>
+        <tr>
+          <td>Final flow and screen approval</td>
+          <td>Design Lead</td>
+          <td><span class="level-badge lead">Human only</span></td>
+          <td>Brief-match confirmed. Drive activation verified. Eng handoff cleared.</td>
+        </tr>
+        <tr>
+          <td>Workshop observation structuring</td>
+          <td>UX Researcher + AI clean-up</td>
+          <td><span class="level-badge team">AI-assisted</span></td>
+          <td>Structured Notion card: decisions / open questions / next actions</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 13 Do / Don't -->
+  <div class="section">
+    <div class="section-label">
+      <span class="section-num">13</span>
+      <span class="section-title">Do and Don't — AI-Assisted UX Work</span>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="two-col">
+      <div class="col-block">
+        <div class="col-header do">Do</div>
+        <ul class="col-list do-list">
+          <li>Feed the full PRD to AI before drawing a single wireframe.</li>
+          <li>Run Octalysis at intake — not at design review.</li>
+          <li>Use dedicated chats per feature — protect context integrity.</li>
+          <li>Adversarially stress-test AI-generated flows before building on them.</li>
+          <li>Annotate every moodboard reference with what should and shouldn't transfer.</li>
+          <li>Document workshop observations within 30 minutes of the session ending.</li>
+          <li>Change one variable per iteration so feedback is learnable.</li>
+          <li>Log winning prompts so the next designer doesn't start from zero.</li>
+        </ul>
+      </div>
+      <div class="col-block">
+        <div class="col-header dont">Don't</div>
+        <ul class="col-list dont-list">
+          <li>Start designing from vibes or a vague brief — parse first.</li>
+          <li>Treat AI output as final. It's a first draft. Always challenge it.</li>
+          <li>Mix multiple features in one AI chat — context drift corrupts output.</li>
+          <li>Run Octalysis post-design and try to retrofit drives into finished screens.</li>
+          <li>Call a workshop without AI pre-work. Walking in cold wastes everyone's time.</li>
+          <li>Approve a visually strong design that fails the Octalysis drive check.</li>
+          <li>Start iterations before the moodboard direction is locked and Design Lead-approved.</li>
+          <li>Let workshop observations live only in someone's memory. Document or it's gone.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- 14 Bottom Line -->
+  <div class="section">
+    <div class="section-label">
+      <span class="section-num">14</span>
+      <span class="section-title">Bottom Line</span>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="bottom-line">
+      <div class="bottom-line-inner">
+        <div class="bottom-line-label">The winning pattern for AI-powered UX at Coin Poker</div>
+        <ul class="bottom-line-items">
+          <li>Every requirement enters through a defined intake gate — and AI works on it before a designer does.</li>
+          <li>Octalysis is not optional. Run it at intake, run it at flow review, run it at iteration check.</li>
+          <li>One dedicated AI chat per feature. Context is a resource — protect it.</li>
+          <li>Workshops are triggered by ambiguity, not tradition. AI pre-work is mandatory before any workshop.</li>
+          <li>Moodboard before wireframe. Direction before execution. Brief before iteration.</li>
+          <li>The goal is not AI-generated UX — it's AI-accelerated thinking with designer-owned judgment at every critical decision.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="note gold-note" style="margin-top: 12px;"><strong>The standard is not "we used AI."</strong> The standard is: did the AI make the thinking sharper, the flows more robust, and the motivation design more deliberate — at every stage — so that any designer on this team can reproduce the same quality output on any feature, any time.</div>
+  </div>
+
+</div>
+</body>
+</html>

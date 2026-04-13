@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AI Illustration SOP — Coin Poker</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cabinet+Grotesk:wght@400;500;700;800;900&family=Fira+Code:wght@300;400;500&display=swap');
+
+  :root {
+    --bg: #06080f;
+    --surface: #0d1120;
+    --surface-2: #131828;
+    --border: #1e2540;
+    --accent: #4f8eff;
+    --accent-2: #7c5cfc;
+    --accent-glow: rgba(79,142,255,0.12);
+    --gold: #f0c050;
+    --text: #dde4f5;
+    --muted: #5a6585;
+    --green: #2ecc8e;
+    --red: #ff5252;
+    --orange: #ff9f43;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Fira Code', monospace;
+    font-size: 12.5px;
+    line-height: 1.75;
+    min-height: 100vh;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(79,142,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(79,142,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .page {
+    position: relative;
+    z-index: 1;
+    max-width: 940px;
+    margin: 0 auto;
+    padding: 64px 32px 120px;
+  }
+
+  /* ── Header ── */
+  .header {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 48px;
+    margin-bottom: 72px;
+  }
+
+  .org-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    background: var(--accent-glow);
+    border: 1px solid rgba(79,142,255,0.25);
+    border-radius: 2px;
+    margin-bottom: 24px;
+  }
+
+  .org-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .org-name {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .title {
+    font-family: 'Cabinet Grotesk', sans-serif;
+    font-size: clamp(36px, 6vw, 64px);
+    font-weight: 900;
+    line-height: 1.0;
+    letter-spacing: -0.03em;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+
+  .title .highlight {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .subtitle {
+    margin-top: 16px;
+    color: var(--muted);
+    font-size: 12px;
+    max-width: 620px;
+    line-height: 1.8;
+  }
+
+  .meta-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 28px;
+    flex-wrap: wrap;
+  }
+
+  .tag {
+    font-size: 10px;
+    padding: 4px 10px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .tag.live { border-color: var(--accent); color: var(--accent); }
+  .tag.gold { border-color: var(--gold); color: var(--gold); }
+
+  /* ── Audience row ── */
+  .audience-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2px;
+    margin-bottom: 48px;
+  }
+
+  .audience-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 14px 16px;
+    border-radius: 3px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .audience-icon {
+    font-size: 16px;
+    margin-bottom: 4px;
+  }
+
+  .audience-title {
+    font-family: 'Cabinet Grotesk', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .audience-desc {
+    font-size: 10px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  /* ── Section ── */
+  .section { margin-bottom: 68px; }
+
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .section-num { font-size: 10px; color: var(--accent); letter-spacing: 0.2em; text-transform: uppercase; }
+  .section-title { font-family: 'Cabinet Grotesk', sans-serif; font-size: 17px; font-weight: 800; color: var(--text); }
+  .section-line { flex: 1; height: 1px; background: var(--border); }
+
+  /* ── Note ── */
+  .note {
+    background: var(--accent-glow);
+    border: 1px solid rgba(79,142,255,0.18);
+    border-radius: 3px;
+    padding: 14px 20px;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 12px;
+    line-height: 1.7;
+  }
+  .note strong { color: var(--accent); font-weight: 500; }
+
+  .note.gold-note {
+    background: rgba(240,192,80,0.06);
+    border-color: rgba(240,192,80,0.2);
+  }
+  .note.gold-note strong { color: var(--gold); }
+
+  /* ── Core principle ── */
+  .principle-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .principle-block::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  }
+
+  .principle-inner {
+    padding: 28px 28px 24px;
+  }
+
+  .principle-label {
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .principle-text {
+    font-family: 'Cabinet Grotesk', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.5;
+    max-width: 640px;
+  }
+
+  .principle-text em {
+    font-style: normal;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* ── What we've learned ── */
+  .learnings-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+  }
+
+  .learning-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 18px 20px;
+    display: flex;
+    gap: 14px;
+  }
+
+  .learning-num {
+    font-family: 'Cabinet Grotesk', sans-serif;
+    font-size: 28px;
+    font-weight: 900;
+    line-height: 1;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    flex-shrink: 0;
+    width: 32px;
+  }
+
+  .learning-content {}
+  .learning-title {
+    font-family: 'Cabinet Grotesk', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 5px;
+  }
+  .learning-desc { font-size: 11px; color: var(--muted); line-height: 1.6; }
+
+  /* ── Process Flow ── */
+  .flow-row {
+    display: flex;
+    align-items: stretch;
+    gap: 2px;
+    flex-wrap: wrap;
+  }
+
+  .flow-node {
+    flex: 1;
+    min-width: 110px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .flow-num {
+    padding: 8px 12px 6px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+  }
+
+  .flow-title {
+    padding: 10px 12px 4px;
+    font-family: 'Cabinet Grotesk', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .flow-desc {
+    padding: 0 12px 14px;
+    font-size: 10px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .flow-arrow {
+    display: flex;
+    align-items: center;
+    color: var(--accent);
+    font-size: 14px;
+    padding: 0 2px;
+    opacity: 0.35;
+  }
+
+  /* ── Step blocks ── */
+  .step-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 2px;
+  }
+
+  .step-header {
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .step-num-box {
+    background: var(--surface-2);
+    border-right: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Cabinet Grotesk', sans-serif;
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--accent);
+    padding: 16px 0;
+  }
+
+  .step-title-box {
+    padding: 14px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+  }
+
+  .step-title {
+    font-family: 'Cabinet Grotesk', sans-serif;
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .step-subtitle { font-size: 10px; color: var(--muted); }
+
+  .step-body {
+    padding: 18px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .step-body li {
+    list-style: none;
+    font-size: 11px;
+    color: var(--muted);
+    padding-left: 16px;
+    position: relative;
+    line-height: 1.6;
+  }
+
+  .step-body li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    opacity: 0.45;
+    font-size: 11px;
+  }
+
+  /* ── Prompt template ── */
+  .prompt-template {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .prompt-header {
+    padding: 10px 18px;
+    border-bottom: 1px solid var(--border);
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .prompt-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--gold);
+  }
+
+  .prompt-flow {
+    padding: 20px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .prompt-token {
+    padding: 5px 12px;
+    border-radius: 2px;
+    font-size: 11px;
+    font-family: 'Fira Code', monospace;
+  }
+
+  .prompt-token.t-asset { background: rgba(79,142,255,0.12); color: var(--accent); border: 1px solid rgba(79,142,255,0.2); }
+  .prompt-token.t-style { background: rgba(124,92,252,0.12); color: #a78bfa; border: 1px solid rgba(124,92,252,0.2); }
+  .prompt-token.t-ref { background: rgba(240,192,80,0.1); color: var(--gold); border: 1px solid rgba(240,192,80,0.2); }
+  .prompt-token.t-material { background: rgba(46,204,142,0.1); color: var(--green); border: 1px solid rgba(46,204,142,0.2); }
+  .prompt-token.t-constraint { background: rgba(255,82,82,0.1); color: var(--red); border: 1px solid rgba(255,82,82,0.2); }
+  .prompt-token.t-export { background: rgba(255,159,67,0.1); color: var(--orange); border: 1px solid rgba(255,159,67,0.2); }
+
+  .prompt-arrow { color: var(--muted); font-size: 12px; }
+
+  .prompt-legend {
+    padding: 14px 18px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10px;
+    color: var(--muted);
+  }
+
+  .legend-dot {
+    width: 8px; height: 8px;
+    border-radius: 1px;
+  }
+
+  /* ── Roles table ── */
+  .roles-table { width: 100%; border-collapse: collapse; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
+
+  .roles-table th {
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+    text-align: left;
+    font-size: 9px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    font-weight: 500;
+  }
+
+  .roles-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--muted);
+    background: var(--surface);
+    vertical-align: top;
+  }
+
+  .roles-table tr:last-child td { border-bottom: none; }
+
+  .role-name {
+    font-family: 'Cabinet Grotesk', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 3px;
+  }
+
+  .owns-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 2px;
+    font-size: 10px;
+    font-weight: 500;
+    background: var(--accent-glow);
+    border: 1px solid rgba(79,142,255,0.2);
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  /* ── Checklist ── */
+  .checklist-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .checklist-header {
+    padding: 11px 18px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+  }
+
+  .checklist-items { padding: 6px 0; }
+
+  .checklist-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .checklist-row:last-child { border-bottom: none; }
+
+  .check-box {
+    width: 16px; height: 16px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .check-question {
+    font-size: 11px;
+    color: var(--muted);
+    flex: 1;
+    line-height: 1.5;
+  }
+
+  .check-signal {
+    font-size: 10px;
+    color: var(--muted);
+    opacity: 0.6;
+    flex-shrink: 0;
+    text-align: right;
+    max-width: 200px;
+    line-height: 1.4;
+  }
+
+  /* ── Do / Don't ── */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+
+  .col-block { background: var(--surface); border: 1px solid var(--border); border-radius: 3px; overflow: hidden; }
+
+  .col-header {
+    padding: 11px 16px;
+    border-bottom: 1px solid var(--border);
+    font-family: 'Cabinet Grotesk', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .col-header.do { color: var(--green); background: rgba(46,204,142,0.06); }
+  .col-header.dont { color: var(--red); background: rgba(255,82,82,0.06); }
+
+  .col-list { padding: 16px; list-style: none; display: flex; flex-direction: column; gap: 9px; }
+  .col-list li { font-size: 11px; color: var(--muted); padding-left: 16px; position: relative; line-height: 1.5; }
+  .col-list.do-list li::before { content: '✓'; position: absolute; left: 0; color: var(--green); font-size: 10px; line-height: 1.8; }
+  .col-list.dont-list li::before { content: '✕'; position: absolute; left: 0; color: var(--red); font-size: 10px; line-height: 1.8; }
+
+  /* ── File hygiene ── */
+  .hygiene-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+  }
+
+  .hygiene-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 18px;
+  }
+
+  .hygiene-icon {
+    font-size: 20px;
+    margin-bottom: 10px;
+  }
+
+  .hygiene-title {
+    font-family: 'Cabinet Grotesk', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+
+  .hygiene-desc { font-size: 11px; color: var(--muted); line-height: 1.6; }
+
+  /* ── Standard workflow numbered ── */
+  .workflow-steps { display: flex; flex-direction: column; gap: 2px; }
+
+  .workflow-step {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .wf-num {
+    background: var(--surface-2);
+    border-right: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Cabinet Grotesk', sans-serif;
+    font-size: 16px;
+    font-weight: 900;
+    color: var(--accent);
+  }
+
+  .wf-content { padding: 13px 18px; }
+
+  .wf-title {
+    font-family: 'Cabinet Grotesk', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 3px;
+  }
+
+  .wf-detail { font-size: 11px; color: var(--muted); line-height: 1.5; }
+
+  /* ── Bottom line ── */
+  .bottom-line {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .bottom-line::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--gold), var(--accent), var(--accent-2));
+  }
+
+  .bottom-line-inner {
+    padding: 28px 28px 24px;
+  }
+
+  .bottom-line-label {
+    font-size: 10px;
+    color: var(--gold);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  .bottom-line-items {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    list-style: none;
+  }
+
+  .bottom-line-items li {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    font-size: 12px;
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  .bottom-line-items li::before {
+    content: '—';
+    color: var(--gold);
+    flex-shrink: 0;
+    font-size: 14px;
+  }
+
+  @media (max-width: 640px) {
+    .learnings-grid, .two-col, .hygiene-grid { grid-template-columns: 1fr; }
+    .audience-row { grid-template-columns: 1fr 1fr; }
+    .flow-arrow { display: none; }
+    .page { padding: 32px 16px 80px; }
+    .step-header { grid-template-columns: 44px 1fr; }
+    .check-signal { display: none; }
+    .prompt-flow { gap: 4px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="org-badge">
+      <div class="org-dot"></div>
+      <span class="org-name">Coin Poker · Design Team · Internal</span>
+    </div>
+    <h1 class="title">AI Illustration<br><span class="highlight">SOP</span></h1>
+    <p class="subtitle">How we use AI in illustration work. A standardized team process covering art direction, prompting, asset planning, and handoff — so outputs stay consistent, production-ready, and scalable across Coin Poker products.</p>
+    <div class="meta-row">
+      <span class="tag live">v1.0 · Active</span>
+      <span class="tag gold">Illustration Team</span>
+      <span class="tag">Art Direction</span>
+      <span class="tag">Motion-Aware</span>
+      <span class="tag">Internal Use Only</span>
+    </div>
+  </div>
+
+  <!-- Audience -->
+  <div class="audience-row">
+    <div class="audience-card">
+      <div class="audience-icon">🎨</div>
+      <div class="audience-title">Illustration</div>
+      <div class="audience-desc">Asset generation, style direction, paintovers</div>
+    </div>
+    <div class="audience-card">
+      <div class="audience-icon">🃏</div>
+      <div class="audience-title">Game Art</div>
+      <div class="audience-desc">Casino renders, chip art, table UI assets</div>
+    </div>
+    <div class="audience-card">
+      <div class="audience-icon">📐</div>
+      <div class="audience-title">Product Design</div>
+      <div class="audience-desc">Empty states, UI icons, reward surfaces</div>
+    </div>
+    <div class="audience-card">
+      <div class="audience-icon">✦</div>
+      <div class="audience-title">Motion</div>
+      <div class="audience-desc">Animation feasibility, alternate states, loops</div>
+    </div>
+  </div>
+
+  <!-- 00 Core Principle -->
+  <div class="section">
+    <div class="section-label">
+      <span class="section-num">00</span>
+      <span class="section-title">Core Principle</span>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="principle-block">
+      <div class="principle-inner">
+        <div class="principle-label">The fundamental rule</div>
+        <div class="principle-text">Use AI as a <em>controlled visual system</em> — not as an open-ended brainstorming box. The quality of the output depends entirely on the quality of the style lane, the references, and the prompt discipline.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 01 What We've Learned -->
+  <div class="section">
+    <div class="section-label">
+      <span class="section-num">01</span>
+      <span class="section-title">What We've Learned from Current Usage</span>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="learnings-grid">
+      <div class="learning-card">
+        <div class="learning-num">1</div>
+        <div class="learning-content">
+          <div class="learning-title">Partner, not generator</div>
+          <div class="learning-desc">ChatGPT works best as an art-direction and iteration partner. One-shot prompting with no context produces unreliable results. Treat it as a collaborator with memory.</div>
+        </div>
+      </div>
+      <div class="learning-card">
+        <div class="learning-num">2</div>
+        <div class="learning-content">
+          <div class="learning-title">Project context improves quality</div>
+          <div class="learning-desc">Personalized project context raises the output quality bar — the model better understands materials, angles, and brand taste when it has been properly briefed.</div>
+        </div>
+      </div>
+      <div class="learning-card">
+        <div class="learning-num">3</div>
+        <div class="learning-content">
+          <div class="learning-title">One chat per style family</div>
+          <div class="learning-desc">Mixing styles in one thread causes context drift after a few turns. Reserve a single chat for a single icon style or asset family and keep it clean.</div>
+        </div>
+      </div>
+      <div class="learning-card">
+        <div class="learning-num">4</div>
+        <div class="learning-content">
+          <div class="learning-title">References are non-negotiable</div>
+          <div class="learning-desc">Reference images reduce ambiguity and lock material finish, composition, detail level, and shape language. Prompting without references is guesswork.</div>
+        </div>
+      </div>
+      <div class="learning-card">
+        <div class="learning-num">5</div>
+        <div class="learning-content">
+          <div class="learning-title">Think about motion early</div>
+          <div class="learning-desc">Some illustrations need alternate states, layered parts, or multiple generated instances to support motion later. This decision can't be made after the asset is finalized.</div>
+        </div>
+      </div>
+      <div class="learning-card">
+        <div class="learning-num">6</div>
+        <div class="learning-content">
+          <div class="learning-title">One variable at a time</div>
+          <div class="learning-desc">Changing multiple things in one prompt makes the feedback loop unclear. Isolate what changed. This is how you learn what actually works for a given style family.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 02 Process Flow -->
+  <div class="section">
+    <div class="section-label">
+      <span class="section-num">02</span>
+      <span class="section-title">Standardized Process Flow</span>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="flow-row">
+      <div class="flow-node">
+        <div class="flow-num">STEP 01</div>
+        <div class="flow-title">Define Style Lane</div>
+        <div class="flow-desc">Lock asset category, visual family, target surface, and usage context.</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">
+        <div class="flow-num">STEP 02</div>
+        <div class="flow-title">Prepare References</div>
+        <div class="flow-desc">Attach reference image, material cues, angle cues, and quality bar.</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">
+        <div class="flow-num">STEP 03</div>
+        <div class="flow-title">Prompt in Dedicated Chat</div>
+        <div class="flow-desc">One chat per icon style. Context stays clean and reusable.</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">
+        <div class="flow-num">STEP 04</div>
+        <div class="flow-title">Plan Variants & Motion</div>
+        <div class="flow-desc">Decide early — idle motion, swaps, alternate states, or static only.</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">
+        <div class="flow-num">STEP 05</div>
+        <div class="flow-title">Review & Handoff</div>
+        <div class="flow-desc">Consistency check, export clarity, implementation requirements.</div>
+      </div>
+    </div>
+
+    <div class="note gold-note" style="margin-top:12px"><strong>Treat this as a pipeline</strong> — not a freeform chat exercise. Each step is a gate. Skipping any step compromises the next one.</div>
+  </div>
+
+  <!-- 03 Step-by-Step -->
+  <div class="section">
+    <div class="section-label">
+      <span class="section-num">03</span>
+      <span class="section-title">Step-by-Step Operating Model</span>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="step-block">
+      <div class="step-header">
+        <div class="step-num-box">1</div>
+        <div class="step-title-box">
+          <div class="step-title">Define the Style Lane Before Prompting</div>
+          <div class="step-subtitle">Lock everything before the chat opens</div>
+        </div>
+      </div>
+      <ul class="step-body">
+        <li>Identify the asset family: icon, badge, chip, card element, empty state, lobby artwork, trophy, or illustration scene.</li>
+        <li>State the visual lane: 3D matte, semi-metallic 3D, premium casino render, flat illustration, engraved token, or other approved family.</li>
+        <li>Capture where the asset will live: table UI, lobby tile, modal, banner, profile section, reward surface, or motion graphic.</li>
+        <li>Lock the non-negotiables: angle, finish, color discipline, texture level, transparency needs, and whether it must match an existing family.</li>
+      </ul>
+    </div>
+
+    <div class="step-block">
+      <div class="step-header">
+        <div class="step-num-box">2</div>
+        <div class="step-title-box">
+          <div class="step-title">Personalize the Project Context</div>
+          <div class="step-subtitle">Brief the model before generating anything</div>
+        </div>
+      </div>
+      <ul class="step-body">
+        <li>Explain the design objective of the project or illustration system.</li>
+        <li>Share visual references for approved themes or styles the team wants to preserve.</li>
+        <li>Describe the quality bar: clean render quality, controlled shine, accurate perspective, premium materials, UI-friendly composition.</li>
+        <li>Mention known preferences — matte vs metallic, top-down vs 3/4 angle, plain vs textured edges, and whether outputs should leave room for animation.</li>
+      </ul>
+    </div>
+
+    <div class="step-block">
+      <div class="step-header">
+        <div class="step-num-box">3</div>
+        <div class="step-title-box">
+          <div class="step-title">Use One Dedicated Chat Per Style Family</div>
+          <div class="step-subtitle">Protect context integrity at all costs</div>
+        </div>
+      </div>
+      <ul class="step-body">
+        <li>Create one working thread for one visual style only. No exceptions.</li>
+        <li>Do not mix unrelated assets or different material systems in the same chat.</li>
+        <li>Keep the thread alive for that family so future variations inherit the right context.</li>
+        <li>Name the chat clearly — e.g. "CoinPoker gold coin style", "matte reward badges", "casino lobby empty states."</li>
+      </ul>
+    </div>
+
+    <div class="step-block">
+      <div class="step-header">
+        <div class="step-num-box">4</div>
+        <div class="step-title-box">
+          <div class="step-title">Prepare Reference Input Properly</div>
+          <div class="step-subtitle">References are the single highest-leverage input</div>
+        </div>
+      </div>
+      <ul class="step-body">
+        <li>Add one primary reference that defines the target style. Secondary references for specific attributes (angle, lighting, edge treatment) if needed.</li>
+        <li>Call out exactly what should transfer and what should not. No ambiguity.</li>
+        <li>Use explicit transfer language: "keep shape unchanged", "match material only", "use same red palette", "keep plain coin edges", "preserve front view."</li>
+      </ul>
+    </div>
+
+    <div class="step-block">
+      <div class="step-header">
+        <div class="step-num-box">5</div>
+        <div class="step-title-box">
+          <div class="step-title">Prompt with Intent, Constraints, and Output Criteria</div>
+          <div class="step-subtitle">Structure every prompt — no freeform requests</div>
+        </div>
+      </div>
+      <ul class="step-body">
+        <li>State the asset type and its purpose first.</li>
+        <li>Define material, finish, angle, lighting, texture level, and background treatment.</li>
+        <li>State what must remain unchanged and what should be modified.</li>
+        <li>For iterative refinements, change only one or two variables at a time so the feedback loop stays clear and learnable.</li>
+      </ul>
+    </div>
+
+    <!-- Prompt Template -->
+    <div class="prompt-template" style="margin-top: 2px; margin-bottom: 2px;">
+      <div class="prompt-header">
+        <div class="prompt-dot"></div>
+        Prompt Structure Template
+      </div>
+      <div class="prompt-flow">
+        <span class="prompt-token t-asset">Asset + use case</span>
+        <span class="prompt-arrow">→</span>
+        <span class="prompt-token t-style">Target style / family</span>
+        <span class="prompt-arrow">→</span>
+        <span class="prompt-token t-ref">Reference transfer instructions</span>
+        <span class="prompt-arrow">→</span>
+        <span class="prompt-token t-material">Material / angle / lighting</span>
+        <span class="prompt-arrow">→</span>
+        <span class="prompt-token t-constraint">Constraints — what must not change</span>
+        <span class="prompt-arrow">→</span>
+        <span class="prompt-token t-export">Export / output requirements</span>
+      </div>
+      <div class="prompt-legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--accent);"></div> Asset context</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#a78bfa;"></div> Style family</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--gold);"></div> Reference rules</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--green);"></div> Material specs</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--red);"></div> Hard constraints</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--orange);"></div> Output format</div>
+      </div>
+    </div>
+
+    <div class="step-block">
+      <div class="step-header">
+        <div class="step-num-box">6</div>
+        <div class="step-title-box">
+          <div class="step-title">Think About Motion Before Finalizing</div>
+          <div class="step-subtitle">Motion decisions made late break assets</div>
+        </div>
+      </div>
+      <ul class="step-body">
+        <li>Identify whether the asset needs idle animation, hover response, state transitions, reward reveals, or celebratory motion.</li>
+        <li>Decide whether one clean asset is enough, or if multiple instances are required.</li>
+        <li>Create layered or alternate versions where needed — open/closed states, separated parts, glow/no-glow versions, directional variants.</li>
+        <li>If the asset will rotate, bounce, flip, pulse, or emit particles later, protect clarity and silhouette in the base generation stage.</li>
+      </ul>
+    </div>
+
+    <div class="step-block">
+      <div class="step-header">
+        <div class="step-num-box">7</div>
+        <div class="step-title-box">
+          <div class="step-title">Review, Select, Refine, and Hand Off</div>
+          <div class="step-subtitle">Review against the style lane — not just visual attractiveness</div>
+        </div>
+      </div>
+      <ul class="step-body">
+        <li>Review outputs against the style lane definition, not just what looks good in isolation.</li>
+        <li>Check family consistency if related assets already exist.</li>
+        <li>Select the best output and run targeted refinements — don't restart randomly.</li>
+        <li>Document final decisions: prompt used, reference images, chosen version, and animation notes.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 04 Team Roles -->
+  <div class="section">
+    <div class="section-label">
+      <span class="section-num">04</span>
+      <span class="section-title">Team Roles in the Workflow</span>
+      <div class="section-line"></div>
+    </div>
+
+    <table class="roles-table">
+      <thead>
+        <tr>
+          <th>Role</th>
+          <th>Owns</th>
+          <th>Output</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>
+            <div class="role-name">Art Director / Lead Designer</div>
+            <div style="font-size:11px;color:var(--muted);">Style direction, prompting strategy, final approvals</div>
+          </td>
+          <td><span class="owns-badge">Visual Direction</span></td>
+          <td>Approved style lanes, reference sets, quality bar definition</td>
+        </tr>
+        <tr>
+          <td>
+            <div class="role-name">Illustrator / Asset Designer</div>
+            <div style="font-size:11px;color:var(--muted);">Reference prep, prompt iteration, clean selects, paintovers</div>
+          </td>
+          <td><span class="owns-badge">Static Asset Set</span></td>
+          <td>Final selected outputs, refined variations, handoff-ready files</td>
+        </tr>
+        <tr>
+          <td>
+            <div class="role-name">Motion Designer</div>
+            <div style="font-size:11px;color:var(--muted);">Animation feasibility, alternate states, frame needs, loop logic</div>
+          </td>
+          <td><span class="owns-badge">Motion-Ready Plan</span></td>
+          <td>Alternate state specs, animation-ready asset requirements</td>
+        </tr>
+        <tr>
+          <td>
+            <div class="role-name">Product / Implementation Partner</div>
+            <div style="font-size:11px;color:var(--muted);">Usage context, file specs, in-product constraints</div>
+          </td>
+          <td><span class="owns-badge">Handoff Requirements</span></td>
+          <td>Platform constraints, size specs, implementation boundaries</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 05 Pre-Start Checklist -->
+  <div class="section">
+    <div class="section-label">
+      <span class="section-num">05</span>
+      <span class="section-title">Team Checklist — Before Starting Any New Asset</span>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="checklist-block">
+      <div class="checklist-header">Run this before opening a chat or generating anything</div>
+      <div class="checklist-items">
+        <div class="checklist-row">
+          <div class="check-box"></div>
+          <div class="check-question">Is this asset part of an existing style lane?</div>
+          <div class="check-signal">The team can point to the exact parent style or icon family.</div>
+        </div>
+        <div class="checklist-row">
+          <div class="check-box"></div>
+          <div class="check-question">Is the reference image clear enough?</div>
+          <div class="check-signal">Material, angle, lighting, finish, and detailing are visually obvious.</div>
+        </div>
+        <div class="checklist-row">
+          <div class="check-box"></div>
+          <div class="check-question">Is the chat dedicated to only this style family?</div>
+          <div class="check-signal">No mixed styles, no unrelated explorations, no context drift.</div>
+        </div>
+        <div class="checklist-row">
+          <div class="check-box"></div>
+          <div class="check-question">Do we know whether motion is needed?</div>
+          <div class="check-signal">Static-only or animated use is decided before final generation.</div>
+        </div>
+        <div class="checklist-row">
+          <div class="check-box"></div>
+          <div class="check-question">Do we know output formats and usage context?</div>
+          <div class="check-signal">Platform, size, transparency, framing, and implementation limits confirmed.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 06 Do / Don't -->
+  <div class="section">
+    <div class="section-label">
+      <span class="section-num">06</span>
+      <span class="section-title">Do and Don't Guidelines</span>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="two-col">
+      <div class="col-block">
+        <div class="col-header do">Do</div>
+        <ul class="col-list do-list">
+          <li>Reuse strong chats for the same style family.</li>
+          <li>Use references deliberately and describe transfer rules clearly.</li>
+          <li>Think about animation and production usage before finalizing any asset.</li>
+          <li>Refine with focused, single-variable change requests.</li>
+          <li>Maintain a documented source of truth for approved styles.</li>
+          <li>Name chats clearly so others can pick them up without briefing.</li>
+          <li>Document prompt setups that consistently work.</li>
+        </ul>
+      </div>
+      <div class="col-block">
+        <div class="col-header dont">Don't</div>
+        <ul class="col-list dont-list">
+          <li>Mix multiple unrelated visual styles in one thread.</li>
+          <li>Give vague prompts like "make it better" without visual direction.</li>
+          <li>Over-specify every detail before the style lane is locked.</li>
+          <li>Finalize assets without checking whether motion variants are needed.</li>
+          <li>Approve a visually attractive output that breaks family consistency.</li>
+          <li>Start a new chat for the same style that already has a working thread.</li>
+          <li>Treat generated outputs as final without a review against the brief.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- 07 File & Doc Hygiene -->
+  <div class="section">
+    <div class="section-label">
+      <span class="section-num">07</span>
+      <span class="section-title">File and Documentation Hygiene</span>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="hygiene-grid">
+      <div class="hygiene-card">
+        <div class="hygiene-icon">📁</div>
+        <div class="hygiene-title">Style Family Tracker</div>
+        <div class="hygiene-desc">Maintain a simple tracker for each approved style family — sample references, prompt notes, and approved outputs in one place.</div>
+      </div>
+      <div class="hygiene-card">
+        <div class="hygiene-icon">🔖</div>
+        <div class="hygiene-title">Animation Flag</div>
+        <div class="hygiene-desc">If an asset is likely to be animated later, mark it explicitly in the filename or handoff note. Don't leave this implicit.</div>
+      </div>
+      <div class="hygiene-card">
+        <div class="hygiene-icon">📄</div>
+        <div class="hygiene-title">Family Summary Doc</div>
+        <div class="hygiene-desc">One lightweight summary per family: what the style is, where it is used, and the prompt rules that consistently produce quality results.</div>
+      </div>
+      <div class="hygiene-card">
+        <div class="hygiene-icon">🗂</div>
+        <div class="hygiene-title">Project Folder Structure</div>
+        <div class="hygiene-desc">Selected reference images and final generated variants stored in the same project folder. No scattered assets across drives.</div>
+      </div>
+      <div class="hygiene-card">
+        <div class="hygiene-icon">💬</div>
+        <div class="hygiene-title">Chat Naming Convention</div>
+        <div class="hygiene-desc">Chats named by style family and surface: "CP gold coin style", "matte reward badges", "lobby empty states." Descriptive, not generic.</div>
+      </div>
+      <div class="hygiene-card">
+        <div class="hygiene-icon">✦</div>
+        <div class="hygiene-title">Winning Prompt Archive</div>
+        <div class="hygiene-desc">When a prompt setup reliably produces quality outputs, log it. The next designer shouldn't have to rediscover what already works.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 08 Standard Workflow -->
+  <div class="section">
+    <div class="section-label">
+      <span class="section-num">08</span>
+      <span class="section-title">Recommended Standard Workflow</span>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="workflow-steps">
+      <div class="workflow-step">
+        <div class="wf-num">1</div>
+        <div class="wf-content">
+          <div class="wf-title">Open or create the dedicated chat for the correct style family</div>
+          <div class="wf-detail">Check if an existing thread already covers this style before creating a new one.</div>
+        </div>
+      </div>
+      <div class="workflow-step">
+        <div class="wf-num">2</div>
+        <div class="wf-content">
+          <div class="wf-title">Reinforce project context and attach relevant style references</div>
+          <div class="wf-detail">Even in an existing chat, re-anchor the model with context before starting a new asset run.</div>
+        </div>
+      </div>
+      <div class="workflow-step">
+        <div class="wf-num">3</div>
+        <div class="wf-content">
+          <div class="wf-title">Define the asset goal, usage context, and family-matching requirements</div>
+          <div class="wf-detail">Clear asset brief before the first prompt. Not during iteration.</div>
+        </div>
+      </div>
+      <div class="workflow-step">
+        <div class="wf-num">4</div>
+        <div class="wf-content">
+          <div class="wf-title">Generate first-pass options using a structured prompt</div>
+          <div class="wf-detail">Follow the prompt template structure. Asset → Style → Reference rules → Material → Constraints → Output.</div>
+        </div>
+      </div>
+      <div class="workflow-step">
+        <div class="wf-num">5</div>
+        <div class="wf-content">
+          <div class="wf-title">Review options and refine only the key variables</div>
+          <div class="wf-detail">Change one or two things per iteration. Document what changed and what improved.</div>
+        </div>
+      </div>
+      <div class="workflow-step">
+        <div class="wf-num">6</div>
+        <div class="wf-content">
+          <div class="wf-title">Decide whether animation requires alternate versions or broken-out parts</div>
+          <div class="wf-detail">If motion is needed, generate additional states now — not after the static has been approved.</div>
+        </div>
+      </div>
+      <div class="workflow-step">
+        <div class="wf-num">7</div>
+        <div class="wf-content">
+          <div class="wf-title">Approve the final static direction, export, and document the winning setup</div>
+          <div class="wf-detail">Prompt used, references attached, version chosen, animation notes — all logged before handoff.</div>
+        </div>
+      </div>
+      <div class="workflow-step">
+        <div class="wf-num">8</div>
+        <div class="wf-content">
+          <div class="wf-title">Archive the learning so the next designer can reproduce the same quality</div>
+          <div class="wf-detail">Add to the style family tracker. The knowledge should outlive the individual who generated it.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 09 Bottom Line -->
+  <div class="section">
+    <div class="section-label">
+      <span class="section-num">09</span>
+      <span class="section-title">Bottom Line</span>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="bottom-line">
+      <div class="bottom-line-inner">
+        <div class="bottom-line-label">The winning pattern for Coin Poker</div>
+        <ul class="bottom-line-items">
+          <li>Define the style lane before touching the prompt.</li>
+          <li>Keep a dedicated, named context per style family — always.</li>
+          <li>Provide strong references and state transfer rules explicitly.</li>
+          <li>Think about motion and production requirements before the asset is finalized.</li>
+          <li>Document the approved visual system so the team can scale it consistently.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="note gold-note" style="margin-top: 12px;"><strong>The goal is not "use AI to generate an illustration."</strong> The goal is a repeatable, scalable illustration pipeline that every designer on this team can operate at the same quality bar — regardless of who is running it.</div>
+  </div>
+
+</div>
+</body>
+</html>
